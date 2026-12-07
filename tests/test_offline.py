@@ -300,3 +300,34 @@ def test_near_tie_preference_respects_history():
     assert pair == [old, new]
     _prefer_current(pair, "Which flights qualify?")
     assert pair == [new, old]
+
+
+def test_inline_source_label_is_not_a_number():
+    # "according to S1.1.5" = source label S1 + para 1.5; it must not be read as the number 1.1.5
+    src = {"S1": {"label": "S1", "doc_id": "a", "title": "CAR", "version_label": "v4", "effective_date": None,
+                  "location": "§1", "text": "1.5 Airlines are not liable to pay compensation for delays caused by ATC.",
+                  "version_tag": "CURRENT"}}
+    kept, dropped = verify_claims([{"statement": "Airlines are not liable for ATC delays according to S1.1.5.",
+                                    "citations": ["S1"]}], src)
+    assert len(kept) == 1 and not dropped
+
+
+def test_not_covered_prose_becomes_abstention(client, monkeypatch):
+    from app import pipeline
+
+    class FakeLLM:
+        name = "fake"
+
+        def answer(self, question, sources, notes):
+            lab = sources[0]["label"]
+            return {"status": "answered", "comparisons": [], "clarifying_question": "", "missing_evidence": "",
+                    "claims": [{"statement": "A penalty for late travel expense claims is not directly addressed in "
+                                             "the provided sources.", "citations": [lab]}]}
+
+    monkeypatch.setattr(pipeline, "get_llm", lambda: FakeLLM())
+    r = client.post("/query", json={"question": "When must travel expense claims be submitted?"}).json()
+    assert r["status"] == "insufficient_evidence" and r["abstained"] and not r["claims"]
+    assert "not directly addressed" in r["missing_evidence"]
+    # a real rule that happens to contain "not" stays an answer
+    assert not pipeline._NOT_COVERED.search("Compensation is not payable when the delay is caused by weather.")
+    assert not pipeline._NOT_COVERED.search("Refunds are not provided for no-show passengers.")

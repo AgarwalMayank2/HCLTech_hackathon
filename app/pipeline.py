@@ -56,8 +56,21 @@ def _models() -> dict:
     return {"embedder": get_embedder().name, "llm": get_llm().name, "vector_store": vector_store().mode}
 
 
+# Source labels the model writes inline ("[S2]", "according to S1.1.5" = label S1 + para 1.5) are not facts: remove them
+# before checking numbers, otherwise "S1.1.5" reads as the number 1.1.5 and a correct claim is dropped.
+_SRC_LABEL = re.compile(r"\[?\bS\d+\b\]?|\[?\bS\d+(?=\.\d)")
+
+# A "claim" that only says the sources do not cover the question is an abstention, not an answer.
+_NOT_COVERED = re.compile(
+    r"\bnot\s+(?:directly\s+|explicitly\s+|specifically\s+|clearly\s+)?"
+    r"(?:addressed|stated|specified|mentioned|covered|defined|described|discussed|found|provided|included)\s+"
+    r"(?:in|by|within)\s+(?:any\s+of\s+)?(?:the\s+)?(?:provided\s+|given\s+|supplied\s+|uploaded\s+|available\s+|retrieved\s+)?"
+    r"(?:sources?|documents?|passages?|texts?|context)\b", re.I)
+
+
 def _support(text: str, evidence: str, q_nums: set[str]) -> tuple[set[str], float]:
     """(numbers in text that are not in the evidence or the question, share of content words found in evidence)"""
+    text = _SRC_LABEL.sub(" ", text)
     st = set(tokens(text))
     return _nums(text) - _nums(evidence) - q_nums, len(st & set(tokens(evidence))) / max(1, len(st))
 
@@ -305,21 +318,30 @@ def ask(question: str, parent_query_id: str | None = None, top_k: int | None = N
         flags["dropped_unsupported_claims"] = dropped
     if dropped_pos:
         flags["dropped_comparison_positions"] = dropped_pos
-    if status in ("answered", "conflict") and flags.get("version_change") and not any(
+    missing = (out.get("missing_evidence") or "").strip()
+    clar = (out.get("clarifying_question") or "").strip()
+
+    # "X is not addressed in the provided sources" is the model abstaining in prose: it must not be shown as an
+    # answered claim. Move it to "not covered"; if nothing else remains, the answer becomes an abstention.
+    not_covered = [c for c in kept_claims if _NOT_COVERED.search(c["statement"])]
+    if not_covered:
+        kept_claims = [c for c in kept_claims if c not in not_covered]
+        flags["not_covered_claims"] = [c["statement"] for c in not_covered]
+        if not missing:
+            missing = " ".join(re.sub(r"^\[Source status:[^\]]*\]\s*", "", c["statement"]) for c in not_covered)
+
+    if status in ("answered", "conflict") and kept_claims and flags.get("version_change") and not any(
             len({p["version_label"] for p in c["positions"]}) >= 2 and len({p["title"] for p in c["positions"]}) == 1
             for c in comparisons):
         auto = comparisons_from_version_diff(changes, sources, question)
         if auto:
             comparisons += auto
             flags["comparison_from_version_diff"] = True
-    if status in ("answered", "conflict") and not comparisons and (status == "conflict" or _COMPARE_Q.search(question)):
+    if status in ("answered", "conflict") and kept_claims and not comparisons and (status == "conflict" or _COMPARE_Q.search(question)):
         auto = comparisons_from_sources(question, kept_claims, sources)
         if auto:
             comparisons += auto
             flags["comparison_from_cited_clauses"] = True
-    missing = (out.get("missing_evidence") or "").strip()
-    clar = (out.get("clarifying_question") or "").strip()
-
     if status in ("answered", "conflict") and not kept_claims and not comparisons:
         status, missing = "insufficient_evidence", missing or "The model's statements could not be verified against the retrieved passages."
     if status == "conflict":

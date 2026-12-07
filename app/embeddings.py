@@ -24,9 +24,14 @@ class _STEmbedder:
     """Qwen3-Embedding-0.6B in-process via sentence-transformers (CPU by default)."""
 
     def __init__(self):
+        import torch
         from sentence_transformers import SentenceTransformer
 
-        self.model = SentenceTransformer(settings.embed_model, device=settings.embed_device)
+        # Recent transformers load Qwen3-Embedding in its bfloat16 checkpoint dtype. Most CPUs have no bf16 hardware
+        # (it is emulated), so on CPU force float32: measured 3.4x faster indexing and 2.3x faster queries on an
+        # i5-13420H, with vectors at cosine 0.9999 to the bf16 ones.
+        kwargs = {"model_kwargs": {"dtype": torch.float32}} if settings.embed_device == "cpu" else {}
+        self.model = SentenceTransformer(settings.embed_model, device=settings.embed_device, **kwargs)
         self.model.max_seq_length = 1024  # chunks are <= ~250 tokens; bounds memory on CPU
         self.dim = self.model.get_sentence_embedding_dimension()
         self.name = f"sentence-transformers:{settings.embed_model}@{settings.embed_device}"
