@@ -36,6 +36,7 @@ empty; only documents you upload are used. To load a whole folder: `make ingest 
 | `make ingest DIR=...` | Upload every PDF/DOCX/TXT/MD in a folder |
 | `make test` | Offline tests (no GPU or models needed) |
 | `make eval` | Evaluation on the synthetic eval corpus in a separate temporary instance → `eval/report.md` |
+| `make eval-d3m-offline` / `make eval-d3m` | Stage-by-stage evaluation on a real regulation (DGCA CAR, 77 gold questions): parsing, chunking, retrieval@k, gate / end to end → `eval/d3m/reports/`. See [eval/d3m/README.md](eval/d3m/README.md) |
 | `make reset` | Stop and delete the index, audit log and uploaded files |
 | `make help` | All targets |
 

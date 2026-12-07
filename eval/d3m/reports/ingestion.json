@@ -1,0 +1,2904 @@
+{
+  "file": "corpus/D3M-M4(R4_Jan2023).pdf",
+  "parsing": {
+    "pages_parsed": 8,
+    "pages_expected": 8,
+    "evidence_text_coverage": 1.0,
+    "page_attribution": 1.0,
+    "missing_quotes": [],
+    "metadata": {
+      "extracted": {
+        "title": "1",
+        "version": null,
+        "effective_date": null,
+        "status": "unknown",
+        "sources": {
+          "title": "first_line",
+          "version": "missing",
+          "effective_date": "missing",
+          "status": "missing",
+          "classification": "default",
+          "owner": "missing"
+        }
+      },
+      "title_ok": false,
+      "version_ok": false,
+      "effective_date_ok": false
+    }
+  },
+  "chunking": [
+    {
+      "max_words": 180,
+      "overlap": 30,
+      "metrics": {
+        "n_chunks": 32,
+        "words": {
+          "min": 6,
+          "median": 76.0,
+          "max": 171
+        },
+        "evidence_integrity": 0.9861111111111112,
+        "split_quotes": [
+          "Airline means an air transport undertaking with a valid Operating Permit"
+        ],
+        "clause_text_preserved": 0.8723404255319149,
+        "clauses_lost_to_headings": [
+          "1.2",
+          "2.1",
+          "2.7",
+          "3.1.2",
+          "3.3.3",
+          "3.10.3"
+        ],
+        "single_chunk_answerable": 0.9420289855072463,
+        "mean_chunks_to_cover_evidence": 1.1764705882352942,
+        "clause_attribution": 0.8723404255319149,
+        "section_attribution": 0.44680851063829785,
+        "page_attribution": 0.8723404255319149,
+        "chunks_without_section_id": 0.375,
+        "chunks_with_non_gold_section": 0.1875,
+        "spurious_clause_ids": [
+          "0300",
+          "1937",
+          "3500"
+        ],
+        "boilerplate_rate": 0.28125,
+        "clause_rows": [
+          {
+            "clause": "1.1",
+            "chunk": 2,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "1",
+            "got_section_title": "INTRODUCTION"
+          },
+          {
+            "clause": "1.2",
+            "chunk": null,
+            "clause_ok": false,
+            "section_ok": false,
+            "page_ok": false,
+            "got_section": null,
+            "got_section_title": null
+          },
+          {
+            "clause": "1.3",
+            "chunk": 3,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "1.2",
+            "got_section_title": "The Government accordingly considers it necessary to raise the standards of"
+          },
+          {
+            "clause": "1.4",
+            "chunk": 3,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "1.2",
+            "got_section_title": "The Government accordingly considers it necessary to raise the standards of"
+          },
+          {
+            "clause": "1.5",
+            "chunk": 5,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "1.6",
+            "chunk": 5,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "1.7",
+            "chunk": 6,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "2.1",
+            "chunk": null,
+            "clause_ok": false,
+            "section_ok": false,
+            "page_ok": false,
+            "got_section": null,
+            "got_section_title": null
+          },
+          {
+            "clause": "2.2",
+            "chunk": 7,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "2.1",
+            "got_section_title": "Airline  means  an  air  transport  undertaking  with  a  valid  Operating  Permit"
+          },
+          {
+            "clause": "2.3",
+            "chunk": 7,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "2.1",
+            "got_section_title": "Airline  means  an  air  transport  undertaking  with  a  valid  Operating  Permit"
+          },
+          {
+            "clause": "2.4",
+            "chunk": 7,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "2.1",
+            "got_section_title": "Airline  means  an  air  transport  undertaking  with  a  valid  Operating  Permit"
+          },
+          {
+            "clause": "2.5",
+            "chunk": 8,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "2.6",
+            "chunk": 8,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "2.7",
+            "chunk": null,
+            "clause_ok": false,
+            "section_ok": false,
+            "page_ok": false,
+            "got_section": null,
+            "got_section_title": null
+          },
+          {
+            "clause": "2.8",
+            "chunk": 9,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "2.7",
+            "got_section_title": "Volunteer  means  a  person  who  has  presented  himself  for  boarding  and"
+          },
+          {
+            "clause": "2.9",
+            "chunk": 9,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "2.7",
+            "got_section_title": "Volunteer  means  a  person  who  has  presented  himself  for  boarding  and"
+          },
+          {
+            "clause": "2.10",
+            "chunk": 9,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "2.7",
+            "got_section_title": "Volunteer  means  a  person  who  has  presented  himself  for  boarding  and"
+          },
+          {
+            "clause": "3.1.1",
+            "chunk": 10,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.1",
+            "got_section_title": "Information about Flights and Reservations"
+          },
+          {
+            "clause": "3.1.2",
+            "chunk": null,
+            "clause_ok": false,
+            "section_ok": false,
+            "page_ok": false,
+            "got_section": null,
+            "got_section_title": null
+          },
+          {
+            "clause": "3.1.3",
+            "chunk": 12,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "3.2.1",
+            "chunk": 13,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.2",
+            "got_section_title": "Denied Boarding"
+          },
+          {
+            "clause": "3.2.2",
+            "chunk": 13,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.2",
+            "got_section_title": "Denied Boarding"
+          },
+          {
+            "clause": "3.2.3",
+            "chunk": 14,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.2",
+            "got_section_title": "Denied Boarding"
+          },
+          {
+            "clause": "3.3.1",
+            "chunk": 16,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.3",
+            "got_section_title": "Cancellation of Flight"
+          },
+          {
+            "clause": "3.3.2",
+            "chunk": 16,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.3",
+            "got_section_title": "Cancellation of Flight"
+          },
+          {
+            "clause": "3.3.3",
+            "chunk": null,
+            "clause_ok": false,
+            "section_ok": false,
+            "page_ok": false,
+            "got_section": null,
+            "got_section_title": null
+          },
+          {
+            "clause": "3.3.4",
+            "chunk": 18,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "3.3.3",
+            "got_section_title": "No financial compensation shall be payable to passengers who have not"
+          },
+          {
+            "clause": "3.3.5",
+            "chunk": 19,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "3.4.1",
+            "chunk": 20,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.4",
+            "got_section_title": "Delays in Flight"
+          },
+          {
+            "clause": "3.4.2",
+            "chunk": 20,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.4",
+            "got_section_title": "Delays in Flight"
+          },
+          {
+            "clause": "3.4.3",
+            "chunk": 21,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.4",
+            "got_section_title": "Delays in Flight"
+          },
+          {
+            "clause": "3.4.4",
+            "chunk": 21,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.4",
+            "got_section_title": "Delays in Flight"
+          },
+          {
+            "clause": "3.4.5",
+            "chunk": 21,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.4",
+            "got_section_title": "Delays in Flight"
+          },
+          {
+            "clause": "3.5.1",
+            "chunk": 22,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.5",
+            "got_section_title": "Downgrading"
+          },
+          {
+            "clause": "3.6.1",
+            "chunk": 24,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.6",
+            "got_section_title": "Compensation by Foreign Carriers"
+          },
+          {
+            "clause": "3.7.1",
+            "chunk": 25,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.7",
+            "got_section_title": "Mode of Compensation"
+          },
+          {
+            "clause": "3.8.1",
+            "chunk": 26,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.8",
+            "got_section_title": "Facilities to be offered to Passengers"
+          },
+          {
+            "clause": "3.8.2",
+            "chunk": 26,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.8",
+            "got_section_title": "Facilities to be offered to Passengers"
+          },
+          {
+            "clause": "3.9.1",
+            "chunk": 27,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.9",
+            "got_section_title": "Passenger Redressal"
+          },
+          {
+            "clause": "3.9.2",
+            "chunk": 27,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.9",
+            "got_section_title": "Passenger Redressal"
+          },
+          {
+            "clause": "3.9.3",
+            "chunk": 27,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.9",
+            "got_section_title": "Passenger Redressal"
+          },
+          {
+            "clause": "3.10.1",
+            "chunk": 28,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.10",
+            "got_section_title": "General"
+          },
+          {
+            "clause": "3.10.2",
+            "chunk": 30,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "3.10.3",
+            "chunk": null,
+            "clause_ok": false,
+            "section_ok": false,
+            "page_ok": false,
+            "got_section": null,
+            "got_section_title": null
+          },
+          {
+            "clause": "3.10.4",
+            "chunk": 31,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "3.10.3",
+            "got_section_title": "Airline shall display policy on their respective websites about passenger handling"
+          },
+          {
+            "clause": "3.10.5",
+            "chunk": 31,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "3.10.3",
+            "got_section_title": "Airline shall display policy on their respective websites about passenger handling"
+          },
+          {
+            "clause": "3.10.6",
+            "chunk": 31,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "3.10.3",
+            "got_section_title": "Airline shall display policy on their respective websites about passenger handling"
+          }
+        ],
+        "chunks": [
+          {
+            "index": 0,
+            "section_id": null,
+            "section_title": "Document header",
+            "clause_ids": [],
+            "pages": [
+              1,
+              1
+            ],
+            "words": 6,
+            "text_start": "Rev. 4, dated 25th Jan, 2023"
+          },
+          {
+            "index": 1,
+            "section_id": null,
+            "section_title": "Series M Part Iv",
+            "clause_ids": [],
+            "pages": [
+              1,
+              1
+            ],
+            "words": 33,
+            "text_start": "ISSUE I, DATED 6TH AUGUST, 2010                     EFFECTIVE: 15th February 2023 File No."
+          },
+          {
+            "index": 2,
+            "section_id": "1",
+            "section_title": "INTRODUCTION",
+            "clause_ids": [
+              "1.1"
+            ],
+            "pages": [
+              1,
+              1
+            ],
+            "words": 70,
+            "text_start": "1.1 In view of rapid expansion of air services within India and on international routes to"
+          },
+          {
+            "index": 3,
+            "section_id": "1.2",
+            "section_title": "The Government accordingly considers it necessary to raise the standards of",
+            "clause_ids": [
+              "1.3",
+              "1.4"
+            ],
+            "pages": [
+              1,
+              1
+            ],
+            "words": 158,
+            "text_start": "protection both to strengthen the rights of the passengers and to ensure that the airlines"
+          },
+          {
+            "index": 4,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [],
+            "pages": [
+              2,
+              2
+            ],
+            "words": 97,
+            "text_start": "2 Rev. 4, dated 25th Jan, 2023 of force majeure i.e. extraordinary circumstance(s) beyond "
+          },
+          {
+            "index": 5,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [
+              "1.5",
+              "1.6",
+              "1937"
+            ],
+            "pages": [
+              2,
+              2
+            ],
+            "words": 169,
+            "text_start": "1.5 Additionally, airlines would also not be liable to pay any compensation in respect of "
+          },
+          {
+            "index": 6,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [
+              "1937",
+              "1.7"
+            ],
+            "pages": [
+              2,
+              2
+            ],
+            "words": 30,
+            "text_start": "1937 and with the approval of Ministry of Civil Aviation for information, guidance and com"
+          },
+          {
+            "index": 7,
+            "section_id": "2.1",
+            "section_title": "Airline  means  an  air  transport  undertaking  with  a  valid  Operating  Permit",
+            "clause_ids": [
+              "2.2",
+              "2.3",
+              "2.4"
+            ],
+            "pages": [
+              2,
+              2
+            ],
+            "words": 126,
+            "text_start": "operating Scheduled or Non Scheduled services.\n2.2 Operating airline means an airline that"
+          },
+          {
+            "index": 8,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [
+              "2.5",
+              "2.6"
+            ],
+            "pages": [
+              3,
+              3
+            ],
+            "words": 79,
+            "text_start": "3 Rev. 4, dated 25th Jan, 2023\n2.5     A person with reduced mobility shall be as is defin"
+          },
+          {
+            "index": 9,
+            "section_id": "2.7",
+            "section_title": "Volunteer  means  a  person  who  has  presented  himself  for  boarding  and",
+            "clause_ids": [
+              "2.8",
+              "2.9",
+              "2.10"
+            ],
+            "pages": [
+              3,
+              3
+            ],
+            "words": 95,
+            "text_start": "responds positively to the air carrier's call for passengers who are prepared to surrender"
+          },
+          {
+            "index": 10,
+            "section_id": "3.1",
+            "section_title": "Information about Flights and Reservations",
+            "clause_ids": [
+              "3.1.1"
+            ],
+            "pages": [
+              3,
+              3
+            ],
+            "words": 54,
+            "text_start": "3.1.1  While making enquiries or making a booking for a flight through an airline or its d"
+          },
+          {
+            "index": 11,
+            "section_id": "3.1.2",
+            "section_title": "Unless   a   passenger   specifies,   the   airline/agent   must   provide   neutral",
+            "clause_ids": [],
+            "pages": [
+              3,
+              3
+            ],
+            "words": 67,
+            "text_start": "information on the different options available for a journey ranked in the following order"
+          },
+          {
+            "index": 12,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [
+              "3.1.3"
+            ],
+            "pages": [
+              4,
+              4
+            ],
+            "words": 73,
+            "text_start": "4 Rev. 4, dated 25th Jan, 2023\n3.1.3 The airline or its designated travel agent must pass "
+          },
+          {
+            "index": 13,
+            "section_id": "3.2",
+            "section_title": "Denied Boarding",
+            "clause_ids": [
+              "3.2.1",
+              "3.2.2"
+            ],
+            "pages": [
+              4,
+              4
+            ],
+            "words": 171,
+            "text_start": "3.2.1  When the number of passengers, who have been given confirmed bookings for travel on"
+          },
+          {
+            "index": 14,
+            "section_id": "3.2",
+            "section_title": "Denied Boarding",
+            "clause_ids": [
+              "3.2.3"
+            ],
+            "pages": [
+              4,
+              4
+            ],
+            "words": 149,
+            "text_start": "a) An amount equal to 200% of booked one-way basic fare plus airline fuel charge, subject "
+          },
+          {
+            "index": 15,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [],
+            "pages": [
+              5,
+              5
+            ],
+            "words": 48,
+            "text_start": "5 Rev. 4, dated 25th Jan, 2023 accordance with the provisions of Para 3.2.2 of this CAR, w"
+          },
+          {
+            "index": 16,
+            "section_id": "3.3",
+            "section_title": "Cancellation of Flight",
+            "clause_ids": [
+              "3.3.1",
+              "3.3.2"
+            ],
+            "pages": [
+              5,
+              5
+            ],
+            "words": 153,
+            "text_start": "3.3.1  In order to reduce inconvenience caused to the passengers as a result of the cancel"
+          },
+          {
+            "index": 17,
+            "section_id": "3.3",
+            "section_title": "Cancellation of Flight",
+            "clause_ids": [],
+            "pages": [
+              5,
+              5
+            ],
+            "words": 122,
+            "text_start": "a) INR 5,000 or booked one-way basic fare plus airline fuel charge, whichever is less for "
+          },
+          {
+            "index": 18,
+            "section_id": "3.3.3",
+            "section_title": "No financial compensation shall be payable to passengers who have not",
+            "clause_ids": [
+              "3.8.1",
+              "3.3.4"
+            ],
+            "pages": [
+              5,
+              5
+            ],
+            "words": 145,
+            "text_start": "provided adequate contact information (email id or a phone number) at the time of making b"
+          },
+          {
+            "index": 19,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [
+              "3.3.5"
+            ],
+            "pages": [
+              6,
+              6
+            ],
+            "words": 49,
+            "text_start": "6 Rev. 4, dated 25th Jan, 2023 control of the airline (as described in Para 1.4 and Para 1"
+          },
+          {
+            "index": 20,
+            "section_id": "3.4",
+            "section_title": "Delays in Flight",
+            "clause_ids": [
+              "3.4.1",
+              "3.4.2"
+            ],
+            "pages": [
+              6,
+              6
+            ],
+            "words": 167,
+            "text_start": "3.4.1 The airlines shall provide facilities in accordance with Para 3.8.1 (a) if the passe"
+          },
+          {
+            "index": 21,
+            "section_id": "3.4",
+            "section_title": "Delays in Flight",
+            "clause_ids": [
+              "3.4.3",
+              "0300",
+              "3.4.4",
+              "1.5",
+              "3.4.5"
+            ],
+            "pages": [
+              6,
+              6
+            ],
+            "words": 123,
+            "text_start": "3.4.3 When total delay is more than 24 hrs from the published scheduled time of departure "
+          },
+          {
+            "index": 22,
+            "section_id": "3.5",
+            "section_title": "Downgrading",
+            "clause_ids": [
+              "3.5.1"
+            ],
+            "pages": [
+              6,
+              6
+            ],
+            "words": 43,
+            "text_start": "3.5.1 In case the passenger is downgraded involuntarily and is carried in a class lower th"
+          },
+          {
+            "index": 23,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [
+              "3500"
+            ],
+            "pages": [
+              7,
+              7
+            ],
+            "words": 58,
+            "text_start": "7 Rev. 4, dated 25th Jan, 2023\nb)  For international sector:\uf0b7 30% of the cost of ticket in"
+          },
+          {
+            "index": 24,
+            "section_id": "3.6",
+            "section_title": "Compensation by Foreign Carriers",
+            "clause_ids": [
+              "3.6.1"
+            ],
+            "pages": [
+              7,
+              7
+            ],
+            "words": 36,
+            "text_start": "3.6.1  In the case of foreign carriers, the amount of compensation paid to the passengers "
+          },
+          {
+            "index": 25,
+            "section_id": "3.7",
+            "section_title": "Mode of Compensation",
+            "clause_ids": [
+              "3.7.1"
+            ],
+            "pages": [
+              7,
+              7
+            ],
+            "words": 32,
+            "text_start": "3.7.1  The compensation referred to in Para 3.2.2 and 3.3.2 shall be paid in cash, by bank"
+          },
+          {
+            "index": 26,
+            "section_id": "3.8",
+            "section_title": "Facilities to be offered to Passengers",
+            "clause_ids": [
+              "3.8.1",
+              "3.8.2"
+            ],
+            "pages": [
+              7,
+              7
+            ],
+            "words": 47,
+            "text_start": "3.8.1   Passengers shall be offered free of charge the following:\na) Meals and refreshment"
+          },
+          {
+            "index": 27,
+            "section_id": "3.9",
+            "section_title": "Passenger Redressal",
+            "clause_ids": [
+              "3.9.1",
+              "3.9.2",
+              "3.9.3"
+            ],
+            "pages": [
+              7,
+              7
+            ],
+            "words": 84,
+            "text_start": "3.9.1 When affected by denied boarding, a cancellation or a long delay, the passenger may "
+          },
+          {
+            "index": 28,
+            "section_id": "3.10",
+            "section_title": "General",
+            "clause_ids": [
+              "3.10.1"
+            ],
+            "pages": [
+              7,
+              7
+            ],
+            "words": 30,
+            "text_start": "3.10.1 If airlines offer a flight to/from an airport or terminal alternative to that for w"
+          },
+          {
+            "index": 29,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [],
+            "pages": [
+              8,
+              8
+            ],
+            "words": 57,
+            "text_start": "8 Rev. 4, dated 25th Jan, 2023 shall bear the cost of transferring the passenger to/from t"
+          },
+          {
+            "index": 30,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [
+              "3.10.2"
+            ],
+            "pages": [
+              8,
+              8
+            ],
+            "words": 127,
+            "text_start": "3.10.2 The airlines shall display their policies in regard to compensation, refunds and th"
+          },
+          {
+            "index": 31,
+            "section_id": "3.10.3",
+            "section_title": "Airline shall display policy on their respective websites about passenger handling",
+            "clause_ids": [
+              "3.10.4",
+              "3.10.5",
+              "3.10.6"
+            ],
+            "pages": [
+              8,
+              8
+            ],
+            "words": 136,
+            "text_start": "in the event of cancellation and delays. Airline counters at airports shall disseminate re"
+          }
+        ]
+      }
+    },
+    {
+      "max_words": 120,
+      "overlap": 30,
+      "metrics": {
+        "n_chunks": 42,
+        "words": {
+          "min": 6,
+          "median": 68.5,
+          "max": 119
+        },
+        "evidence_integrity": 0.9861111111111112,
+        "split_quotes": [
+          "Airline means an air transport undertaking with a valid Operating Permit"
+        ],
+        "clause_text_preserved": 0.8723404255319149,
+        "clauses_lost_to_headings": [
+          "1.2",
+          "2.1",
+          "2.7",
+          "3.1.2",
+          "3.3.3",
+          "3.10.3"
+        ],
+        "single_chunk_answerable": 0.927536231884058,
+        "mean_chunks_to_cover_evidence": 1.161764705882353,
+        "clause_attribution": 0.8723404255319149,
+        "section_attribution": 0.44680851063829785,
+        "page_attribution": 0.8723404255319149,
+        "chunks_without_section_id": 0.3333333333333333,
+        "chunks_with_non_gold_section": 0.23809523809523808,
+        "spurious_clause_ids": [
+          "0300",
+          "1937",
+          "3500"
+        ],
+        "boilerplate_rate": 0.21428571428571427,
+        "clause_rows": [
+          {
+            "clause": "1.1",
+            "chunk": 2,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "1",
+            "got_section_title": "INTRODUCTION"
+          },
+          {
+            "clause": "1.2",
+            "chunk": null,
+            "clause_ok": false,
+            "section_ok": false,
+            "page_ok": false,
+            "got_section": null,
+            "got_section_title": null
+          },
+          {
+            "clause": "1.3",
+            "chunk": 4,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "1.2",
+            "got_section_title": "The Government accordingly considers it necessary to raise the standards of"
+          },
+          {
+            "clause": "1.4",
+            "chunk": 4,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "1.2",
+            "got_section_title": "The Government accordingly considers it necessary to raise the standards of"
+          },
+          {
+            "clause": "1.5",
+            "chunk": 6,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "1.6",
+            "chunk": 7,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "1.7",
+            "chunk": 8,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "2.1",
+            "chunk": null,
+            "clause_ok": false,
+            "section_ok": false,
+            "page_ok": false,
+            "got_section": null,
+            "got_section_title": null
+          },
+          {
+            "clause": "2.2",
+            "chunk": 9,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "2.1",
+            "got_section_title": "Airline  means  an  air  transport  undertaking  with  a  valid  Operating  Permit"
+          },
+          {
+            "clause": "2.3",
+            "chunk": 9,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "2.1",
+            "got_section_title": "Airline  means  an  air  transport  undertaking  with  a  valid  Operating  Permit"
+          },
+          {
+            "clause": "2.4",
+            "chunk": 10,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "2.1",
+            "got_section_title": "Airline  means  an  air  transport  undertaking  with  a  valid  Operating  Permit"
+          },
+          {
+            "clause": "2.5",
+            "chunk": 11,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "2.6",
+            "chunk": 11,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "2.7",
+            "chunk": null,
+            "clause_ok": false,
+            "section_ok": false,
+            "page_ok": false,
+            "got_section": null,
+            "got_section_title": null
+          },
+          {
+            "clause": "2.8",
+            "chunk": 12,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "2.7",
+            "got_section_title": "Volunteer  means  a  person  who  has  presented  himself  for  boarding  and"
+          },
+          {
+            "clause": "2.9",
+            "chunk": 12,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "2.7",
+            "got_section_title": "Volunteer  means  a  person  who  has  presented  himself  for  boarding  and"
+          },
+          {
+            "clause": "2.10",
+            "chunk": 12,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "2.7",
+            "got_section_title": "Volunteer  means  a  person  who  has  presented  himself  for  boarding  and"
+          },
+          {
+            "clause": "3.1.1",
+            "chunk": 13,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.1",
+            "got_section_title": "Information about Flights and Reservations"
+          },
+          {
+            "clause": "3.1.2",
+            "chunk": null,
+            "clause_ok": false,
+            "section_ok": false,
+            "page_ok": false,
+            "got_section": null,
+            "got_section_title": null
+          },
+          {
+            "clause": "3.1.3",
+            "chunk": 15,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "3.2.1",
+            "chunk": 16,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.2",
+            "got_section_title": "Denied Boarding"
+          },
+          {
+            "clause": "3.2.2",
+            "chunk": 17,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.2",
+            "got_section_title": "Denied Boarding"
+          },
+          {
+            "clause": "3.2.3",
+            "chunk": 18,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.2",
+            "got_section_title": "Denied Boarding"
+          },
+          {
+            "clause": "3.3.1",
+            "chunk": 20,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.3",
+            "got_section_title": "Cancellation of Flight"
+          },
+          {
+            "clause": "3.3.2",
+            "chunk": 21,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.3",
+            "got_section_title": "Cancellation of Flight"
+          },
+          {
+            "clause": "3.3.3",
+            "chunk": null,
+            "clause_ok": false,
+            "section_ok": false,
+            "page_ok": false,
+            "got_section": null,
+            "got_section_title": null
+          },
+          {
+            "clause": "3.3.4",
+            "chunk": 24,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "3.3.3",
+            "got_section_title": "No financial compensation shall be payable to passengers who have not"
+          },
+          {
+            "clause": "3.3.5",
+            "chunk": 25,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "3.4.1",
+            "chunk": 26,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.4",
+            "got_section_title": "Delays in Flight"
+          },
+          {
+            "clause": "3.4.2",
+            "chunk": 27,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.4",
+            "got_section_title": "Delays in Flight"
+          },
+          {
+            "clause": "3.4.3",
+            "chunk": 27,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.4",
+            "got_section_title": "Delays in Flight"
+          },
+          {
+            "clause": "3.4.4",
+            "chunk": 28,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.4",
+            "got_section_title": "Delays in Flight"
+          },
+          {
+            "clause": "3.4.5",
+            "chunk": 29,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.4",
+            "got_section_title": "Delays in Flight"
+          },
+          {
+            "clause": "3.5.1",
+            "chunk": 30,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.5",
+            "got_section_title": "Downgrading"
+          },
+          {
+            "clause": "3.6.1",
+            "chunk": 32,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.6",
+            "got_section_title": "Compensation by Foreign Carriers"
+          },
+          {
+            "clause": "3.7.1",
+            "chunk": 33,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.7",
+            "got_section_title": "Mode of Compensation"
+          },
+          {
+            "clause": "3.8.1",
+            "chunk": 34,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.8",
+            "got_section_title": "Facilities to be offered to Passengers"
+          },
+          {
+            "clause": "3.8.2",
+            "chunk": 34,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.8",
+            "got_section_title": "Facilities to be offered to Passengers"
+          },
+          {
+            "clause": "3.9.1",
+            "chunk": 35,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.9",
+            "got_section_title": "Passenger Redressal"
+          },
+          {
+            "clause": "3.9.2",
+            "chunk": 35,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.9",
+            "got_section_title": "Passenger Redressal"
+          },
+          {
+            "clause": "3.9.3",
+            "chunk": 35,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.9",
+            "got_section_title": "Passenger Redressal"
+          },
+          {
+            "clause": "3.10.1",
+            "chunk": 36,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.10",
+            "got_section_title": "General"
+          },
+          {
+            "clause": "3.10.2",
+            "chunk": 38,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "3.10.3",
+            "chunk": null,
+            "clause_ok": false,
+            "section_ok": false,
+            "page_ok": false,
+            "got_section": null,
+            "got_section_title": null
+          },
+          {
+            "clause": "3.10.4",
+            "chunk": 40,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "3.10.3",
+            "got_section_title": "Airline shall display policy on their respective websites about passenger handling"
+          },
+          {
+            "clause": "3.10.5",
+            "chunk": 40,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "3.10.3",
+            "got_section_title": "Airline shall display policy on their respective websites about passenger handling"
+          },
+          {
+            "clause": "3.10.6",
+            "chunk": 41,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "3.10.3",
+            "got_section_title": "Airline shall display policy on their respective websites about passenger handling"
+          }
+        ],
+        "chunks": [
+          {
+            "index": 0,
+            "section_id": null,
+            "section_title": "Document header",
+            "clause_ids": [],
+            "pages": [
+              1,
+              1
+            ],
+            "words": 6,
+            "text_start": "Rev. 4, dated 25th Jan, 2023"
+          },
+          {
+            "index": 1,
+            "section_id": null,
+            "section_title": "Series M Part Iv",
+            "clause_ids": [],
+            "pages": [
+              1,
+              1
+            ],
+            "words": 33,
+            "text_start": "ISSUE I, DATED 6TH AUGUST, 2010                     EFFECTIVE: 15th February 2023 File No."
+          },
+          {
+            "index": 2,
+            "section_id": "1",
+            "section_title": "INTRODUCTION",
+            "clause_ids": [
+              "1.1"
+            ],
+            "pages": [
+              1,
+              1
+            ],
+            "words": 70,
+            "text_start": "1.1 In view of rapid expansion of air services within India and on international routes to"
+          },
+          {
+            "index": 3,
+            "section_id": "1.2",
+            "section_title": "The Government accordingly considers it necessary to raise the standards of",
+            "clause_ids": [],
+            "pages": [
+              1,
+              1
+            ],
+            "words": 54,
+            "text_start": "protection both to strengthen the rights of the passengers and to ensure that the airlines"
+          },
+          {
+            "index": 4,
+            "section_id": "1.2",
+            "section_title": "The Government accordingly considers it necessary to raise the standards of",
+            "clause_ids": [
+              "1.3",
+              "1.4"
+            ],
+            "pages": [
+              1,
+              1
+            ],
+            "words": 104,
+            "text_start": "1.3 In  order  to  ensure  effective  application  of  this  CAR,  the  obligation  of com"
+          },
+          {
+            "index": 5,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [],
+            "pages": [
+              2,
+              2
+            ],
+            "words": 97,
+            "text_start": "2 Rev. 4, dated 25th Jan, 2023 of force majeure i.e. extraordinary circumstance(s) beyond "
+          },
+          {
+            "index": 6,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [
+              "1.5"
+            ],
+            "pages": [
+              2,
+              2
+            ],
+            "words": 51,
+            "text_start": "1.5 Additionally, airlines would also not be liable to pay any compensation in respect of "
+          },
+          {
+            "index": 7,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [
+              "1.5",
+              "1.6",
+              "1937"
+            ],
+            "pages": [
+              2,
+              2
+            ],
+            "words": 118,
+            "text_start": "Extraordinary circumstances should be deemed to exist where the impact of an air traffic m"
+          },
+          {
+            "index": 8,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [
+              "1937",
+              "1.7"
+            ],
+            "pages": [
+              2,
+              2
+            ],
+            "words": 30,
+            "text_start": "1937 and with the approval of Ministry of Civil Aviation for information, guidance and com"
+          },
+          {
+            "index": 9,
+            "section_id": "2.1",
+            "section_title": "Airline  means  an  air  transport  undertaking  with  a  valid  Operating  Permit",
+            "clause_ids": [
+              "2.2",
+              "2.3"
+            ],
+            "pages": [
+              2,
+              2
+            ],
+            "words": 77,
+            "text_start": "operating Scheduled or Non Scheduled services.\n2.2 Operating airline means an airline that"
+          },
+          {
+            "index": 10,
+            "section_id": "2.1",
+            "section_title": "Airline  means  an  air  transport  undertaking  with  a  valid  Operating  Permit",
+            "clause_ids": [
+              "2.4"
+            ],
+            "pages": [
+              2,
+              2
+            ],
+            "words": 49,
+            "text_start": "2.4 Final destination means the last destination shown on the ticket presented at the chec"
+          },
+          {
+            "index": 11,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [
+              "2.5",
+              "2.6"
+            ],
+            "pages": [
+              3,
+              3
+            ],
+            "words": 79,
+            "text_start": "3 Rev. 4, dated 25th Jan, 2023\n2.5     A person with reduced mobility shall be as is defin"
+          },
+          {
+            "index": 12,
+            "section_id": "2.7",
+            "section_title": "Volunteer  means  a  person  who  has  presented  himself  for  boarding  and",
+            "clause_ids": [
+              "2.8",
+              "2.9",
+              "2.10"
+            ],
+            "pages": [
+              3,
+              3
+            ],
+            "words": 95,
+            "text_start": "responds positively to the air carrier's call for passengers who are prepared to surrender"
+          },
+          {
+            "index": 13,
+            "section_id": "3.1",
+            "section_title": "Information about Flights and Reservations",
+            "clause_ids": [
+              "3.1.1"
+            ],
+            "pages": [
+              3,
+              3
+            ],
+            "words": 54,
+            "text_start": "3.1.1  While making enquiries or making a booking for a flight through an airline or its d"
+          },
+          {
+            "index": 14,
+            "section_id": "3.1.2",
+            "section_title": "Unless   a   passenger   specifies,   the   airline/agent   must   provide   neutral",
+            "clause_ids": [],
+            "pages": [
+              3,
+              3
+            ],
+            "words": 67,
+            "text_start": "information on the different options available for a journey ranked in the following order"
+          },
+          {
+            "index": 15,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [
+              "3.1.3"
+            ],
+            "pages": [
+              4,
+              4
+            ],
+            "words": 73,
+            "text_start": "4 Rev. 4, dated 25th Jan, 2023\n3.1.3 The airline or its designated travel agent must pass "
+          },
+          {
+            "index": 16,
+            "section_id": "3.2",
+            "section_title": "Denied Boarding",
+            "clause_ids": [
+              "3.2.1"
+            ],
+            "pages": [
+              4,
+              4
+            ],
+            "words": 105,
+            "text_start": "3.2.1  When the number of passengers, who have been given confirmed bookings for travel on"
+          },
+          {
+            "index": 17,
+            "section_id": "3.2",
+            "section_title": "Denied Boarding",
+            "clause_ids": [
+              "3.2.2"
+            ],
+            "pages": [
+              4,
+              4
+            ],
+            "words": 107,
+            "text_start": "3.2.2  If the boarding is denied due to condition stated at Para 3.2.1 to passengers again"
+          },
+          {
+            "index": 18,
+            "section_id": "3.2",
+            "section_title": "Denied Boarding",
+            "clause_ids": [
+              "3.2.3"
+            ],
+            "pages": [
+              4,
+              4
+            ],
+            "words": 108,
+            "text_start": "b) An amount equal to 400% of booked one-way basic fare plus airline fuel charge, subject "
+          },
+          {
+            "index": 19,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [],
+            "pages": [
+              5,
+              5
+            ],
+            "words": 48,
+            "text_start": "5 Rev. 4, dated 25th Jan, 2023 accordance with the provisions of Para 3.2.2 of this CAR, w"
+          },
+          {
+            "index": 20,
+            "section_id": "3.3",
+            "section_title": "Cancellation of Flight",
+            "clause_ids": [
+              "3.3.1"
+            ],
+            "pages": [
+              5,
+              5
+            ],
+            "words": 94,
+            "text_start": "3.3.1  In order to reduce inconvenience caused to the passengers as a result of the cancel"
+          },
+          {
+            "index": 21,
+            "section_id": "3.3",
+            "section_title": "Cancellation of Flight",
+            "clause_ids": [
+              "3.3.2"
+            ],
+            "pages": [
+              5,
+              5
+            ],
+            "words": 119,
+            "text_start": "3.3.2  Passengers who have not been informed as per the provisions contained in Para 3.3.1"
+          },
+          {
+            "index": 22,
+            "section_id": "3.3",
+            "section_title": "Cancellation of Flight",
+            "clause_ids": [],
+            "pages": [
+              5,
+              5
+            ],
+            "words": 62,
+            "text_start": "c) INR 10,000 or booked one-way basic fare plus airline fuel charge, whichever is less for"
+          },
+          {
+            "index": 23,
+            "section_id": "3.3.3",
+            "section_title": "No financial compensation shall be payable to passengers who have not",
+            "clause_ids": [],
+            "pages": [
+              5,
+              5
+            ],
+            "words": 119,
+            "text_start": "provided adequate contact information (email id or a phone number) at the time of making b"
+          },
+          {
+            "index": 24,
+            "section_id": "3.3.3",
+            "section_title": "No financial compensation shall be payable to passengers who have not",
+            "clause_ids": [
+              "3.8.1",
+              "3.3.4"
+            ],
+            "pages": [
+              5,
+              5
+            ],
+            "words": 26,
+            "text_start": "3.8.1 (a).\n3.3.4  No such compensation shall be payable to any of the affected passengers "
+          },
+          {
+            "index": 25,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [
+              "3.3.5"
+            ],
+            "pages": [
+              6,
+              6
+            ],
+            "words": 49,
+            "text_start": "6 Rev. 4, dated 25th Jan, 2023 control of the airline (as described in Para 1.4 and Para 1"
+          },
+          {
+            "index": 26,
+            "section_id": "3.4",
+            "section_title": "Delays in Flight",
+            "clause_ids": [
+              "3.4.1"
+            ],
+            "pages": [
+              6,
+              6
+            ],
+            "words": 106,
+            "text_start": "3.4.1 The airlines shall provide facilities in accordance with Para 3.8.1 (a) if the passe"
+          },
+          {
+            "index": 27,
+            "section_id": "3.4",
+            "section_title": "Delays in Flight",
+            "clause_ids": [
+              "3.4.2",
+              "3.4.3"
+            ],
+            "pages": [
+              6,
+              6
+            ],
+            "words": 109,
+            "text_start": "c) 4 hours or more in case of flights not falling under sub-para (a) and (b) of Para 3.4.1"
+          },
+          {
+            "index": 28,
+            "section_id": "3.4",
+            "section_title": "Delays in Flight",
+            "clause_ids": [
+              "3.4.3",
+              "0300",
+              "3.4.4",
+              "1.5"
+            ],
+            "pages": [
+              6,
+              6
+            ],
+            "words": 93,
+            "text_start": "3.4.3 When total delay is more than 24 hrs from the published scheduled time of departure "
+          },
+          {
+            "index": 29,
+            "section_id": "3.4",
+            "section_title": "Delays in Flight",
+            "clause_ids": [
+              "1.5",
+              "3.4.5"
+            ],
+            "pages": [
+              6,
+              6
+            ],
+            "words": 45,
+            "text_start": "1.5 which could not have been avoided even if all reasonable measures had been taken.\n3.4."
+          },
+          {
+            "index": 30,
+            "section_id": "3.5",
+            "section_title": "Downgrading",
+            "clause_ids": [
+              "3.5.1"
+            ],
+            "pages": [
+              6,
+              6
+            ],
+            "words": 43,
+            "text_start": "3.5.1 In case the passenger is downgraded involuntarily and is carried in a class lower th"
+          },
+          {
+            "index": 31,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [
+              "3500"
+            ],
+            "pages": [
+              7,
+              7
+            ],
+            "words": 58,
+            "text_start": "7 Rev. 4, dated 25th Jan, 2023\nb)  For international sector:\uf0b7 30% of the cost of ticket in"
+          },
+          {
+            "index": 32,
+            "section_id": "3.6",
+            "section_title": "Compensation by Foreign Carriers",
+            "clause_ids": [
+              "3.6.1"
+            ],
+            "pages": [
+              7,
+              7
+            ],
+            "words": 36,
+            "text_start": "3.6.1  In the case of foreign carriers, the amount of compensation paid to the passengers "
+          },
+          {
+            "index": 33,
+            "section_id": "3.7",
+            "section_title": "Mode of Compensation",
+            "clause_ids": [
+              "3.7.1"
+            ],
+            "pages": [
+              7,
+              7
+            ],
+            "words": 32,
+            "text_start": "3.7.1  The compensation referred to in Para 3.2.2 and 3.3.2 shall be paid in cash, by bank"
+          },
+          {
+            "index": 34,
+            "section_id": "3.8",
+            "section_title": "Facilities to be offered to Passengers",
+            "clause_ids": [
+              "3.8.1",
+              "3.8.2"
+            ],
+            "pages": [
+              7,
+              7
+            ],
+            "words": 47,
+            "text_start": "3.8.1   Passengers shall be offered free of charge the following:\na) Meals and refreshment"
+          },
+          {
+            "index": 35,
+            "section_id": "3.9",
+            "section_title": "Passenger Redressal",
+            "clause_ids": [
+              "3.9.1",
+              "3.9.2",
+              "3.9.3"
+            ],
+            "pages": [
+              7,
+              7
+            ],
+            "words": 84,
+            "text_start": "3.9.1 When affected by denied boarding, a cancellation or a long delay, the passenger may "
+          },
+          {
+            "index": 36,
+            "section_id": "3.10",
+            "section_title": "General",
+            "clause_ids": [
+              "3.10.1"
+            ],
+            "pages": [
+              7,
+              7
+            ],
+            "words": 30,
+            "text_start": "3.10.1 If airlines offer a flight to/from an airport or terminal alternative to that for w"
+          },
+          {
+            "index": 37,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [],
+            "pages": [
+              8,
+              8
+            ],
+            "words": 57,
+            "text_start": "8 Rev. 4, dated 25th Jan, 2023 shall bear the cost of transferring the passenger to/from t"
+          },
+          {
+            "index": 38,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [
+              "3.10.2"
+            ],
+            "pages": [
+              8,
+              8
+            ],
+            "words": 93,
+            "text_start": "3.10.2 The airlines shall display their policies in regard to compensation, refunds and th"
+          },
+          {
+            "index": 39,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [
+              "3.10.2"
+            ],
+            "pages": [
+              8,
+              8
+            ],
+            "words": 34,
+            "text_start": "The obligation of airlines to fully inform the passenger(s) shall be included in ticketing"
+          },
+          {
+            "index": 40,
+            "section_id": "3.10.3",
+            "section_title": "Airline shall display policy on their respective websites about passenger handling",
+            "clause_ids": [
+              "3.10.4",
+              "3.10.5"
+            ],
+            "pages": [
+              8,
+              8
+            ],
+            "words": 91,
+            "text_start": "in the event of cancellation and delays. Airline counters at airports shall disseminate re"
+          },
+          {
+            "index": 41,
+            "section_id": "3.10.3",
+            "section_title": "Airline shall display policy on their respective websites about passenger handling",
+            "clause_ids": [
+              "3.10.5",
+              "3.10.6"
+            ],
+            "pages": [
+              8,
+              8
+            ],
+            "words": 73,
+            "text_start": "3.10.5 The internal grievance mechanism of airlines shall be transparent with a provision "
+          }
+        ]
+      }
+    },
+    {
+      "max_words": 250,
+      "overlap": 30,
+      "metrics": {
+        "n_chunks": 30,
+        "words": {
+          "min": 6,
+          "median": 71.5,
+          "max": 248
+        },
+        "evidence_integrity": 0.9861111111111112,
+        "split_quotes": [
+          "Airline means an air transport undertaking with a valid Operating Permit"
+        ],
+        "clause_text_preserved": 0.8723404255319149,
+        "clauses_lost_to_headings": [
+          "1.2",
+          "2.1",
+          "2.7",
+          "3.1.2",
+          "3.3.3",
+          "3.10.3"
+        ],
+        "single_chunk_answerable": 0.927536231884058,
+        "mean_chunks_to_cover_evidence": 1.161764705882353,
+        "clause_attribution": 0.8723404255319149,
+        "section_attribution": 0.44680851063829785,
+        "page_attribution": 0.8723404255319149,
+        "chunks_without_section_id": 0.3333333333333333,
+        "chunks_with_non_gold_section": 0.2,
+        "spurious_clause_ids": [
+          "0300",
+          "1937",
+          "3500"
+        ],
+        "boilerplate_rate": 0.3,
+        "clause_rows": [
+          {
+            "clause": "1.1",
+            "chunk": 2,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "1",
+            "got_section_title": "INTRODUCTION"
+          },
+          {
+            "clause": "1.2",
+            "chunk": null,
+            "clause_ok": false,
+            "section_ok": false,
+            "page_ok": false,
+            "got_section": null,
+            "got_section_title": null
+          },
+          {
+            "clause": "1.3",
+            "chunk": 3,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "1.2",
+            "got_section_title": "The Government accordingly considers it necessary to raise the standards of"
+          },
+          {
+            "clause": "1.4",
+            "chunk": 3,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "1.2",
+            "got_section_title": "The Government accordingly considers it necessary to raise the standards of"
+          },
+          {
+            "clause": "1.5",
+            "chunk": 4,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "1.6",
+            "chunk": 4,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "1.7",
+            "chunk": 5,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "2.1",
+            "chunk": null,
+            "clause_ok": false,
+            "section_ok": false,
+            "page_ok": false,
+            "got_section": null,
+            "got_section_title": null
+          },
+          {
+            "clause": "2.2",
+            "chunk": 6,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "2.1",
+            "got_section_title": "Airline  means  an  air  transport  undertaking  with  a  valid  Operating  Permit"
+          },
+          {
+            "clause": "2.3",
+            "chunk": 6,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "2.1",
+            "got_section_title": "Airline  means  an  air  transport  undertaking  with  a  valid  Operating  Permit"
+          },
+          {
+            "clause": "2.4",
+            "chunk": 6,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "2.1",
+            "got_section_title": "Airline  means  an  air  transport  undertaking  with  a  valid  Operating  Permit"
+          },
+          {
+            "clause": "2.5",
+            "chunk": 7,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "2.6",
+            "chunk": 7,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "2.7",
+            "chunk": null,
+            "clause_ok": false,
+            "section_ok": false,
+            "page_ok": false,
+            "got_section": null,
+            "got_section_title": null
+          },
+          {
+            "clause": "2.8",
+            "chunk": 8,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "2.7",
+            "got_section_title": "Volunteer  means  a  person  who  has  presented  himself  for  boarding  and"
+          },
+          {
+            "clause": "2.9",
+            "chunk": 8,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "2.7",
+            "got_section_title": "Volunteer  means  a  person  who  has  presented  himself  for  boarding  and"
+          },
+          {
+            "clause": "2.10",
+            "chunk": 8,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "2.7",
+            "got_section_title": "Volunteer  means  a  person  who  has  presented  himself  for  boarding  and"
+          },
+          {
+            "clause": "3.1.1",
+            "chunk": 9,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.1",
+            "got_section_title": "Information about Flights and Reservations"
+          },
+          {
+            "clause": "3.1.2",
+            "chunk": null,
+            "clause_ok": false,
+            "section_ok": false,
+            "page_ok": false,
+            "got_section": null,
+            "got_section_title": null
+          },
+          {
+            "clause": "3.1.3",
+            "chunk": 11,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "3.2.1",
+            "chunk": 12,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.2",
+            "got_section_title": "Denied Boarding"
+          },
+          {
+            "clause": "3.2.2",
+            "chunk": 12,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.2",
+            "got_section_title": "Denied Boarding"
+          },
+          {
+            "clause": "3.2.3",
+            "chunk": 13,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.2",
+            "got_section_title": "Denied Boarding"
+          },
+          {
+            "clause": "3.3.1",
+            "chunk": 15,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.3",
+            "got_section_title": "Cancellation of Flight"
+          },
+          {
+            "clause": "3.3.2",
+            "chunk": 15,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.3",
+            "got_section_title": "Cancellation of Flight"
+          },
+          {
+            "clause": "3.3.3",
+            "chunk": null,
+            "clause_ok": false,
+            "section_ok": false,
+            "page_ok": false,
+            "got_section": null,
+            "got_section_title": null
+          },
+          {
+            "clause": "3.3.4",
+            "chunk": 17,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "3.3.3",
+            "got_section_title": "No financial compensation shall be payable to passengers who have not"
+          },
+          {
+            "clause": "3.3.5",
+            "chunk": 18,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "3.4.1",
+            "chunk": 19,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.4",
+            "got_section_title": "Delays in Flight"
+          },
+          {
+            "clause": "3.4.2",
+            "chunk": 19,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.4",
+            "got_section_title": "Delays in Flight"
+          },
+          {
+            "clause": "3.4.3",
+            "chunk": 19,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.4",
+            "got_section_title": "Delays in Flight"
+          },
+          {
+            "clause": "3.4.4",
+            "chunk": 19,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.4",
+            "got_section_title": "Delays in Flight"
+          },
+          {
+            "clause": "3.4.5",
+            "chunk": 20,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.4",
+            "got_section_title": "Delays in Flight"
+          },
+          {
+            "clause": "3.5.1",
+            "chunk": 21,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.5",
+            "got_section_title": "Downgrading"
+          },
+          {
+            "clause": "3.6.1",
+            "chunk": 23,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.6",
+            "got_section_title": "Compensation by Foreign Carriers"
+          },
+          {
+            "clause": "3.7.1",
+            "chunk": 24,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.7",
+            "got_section_title": "Mode of Compensation"
+          },
+          {
+            "clause": "3.8.1",
+            "chunk": 25,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.8",
+            "got_section_title": "Facilities to be offered to Passengers"
+          },
+          {
+            "clause": "3.8.2",
+            "chunk": 25,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.8",
+            "got_section_title": "Facilities to be offered to Passengers"
+          },
+          {
+            "clause": "3.9.1",
+            "chunk": 26,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.9",
+            "got_section_title": "Passenger Redressal"
+          },
+          {
+            "clause": "3.9.2",
+            "chunk": 26,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.9",
+            "got_section_title": "Passenger Redressal"
+          },
+          {
+            "clause": "3.9.3",
+            "chunk": 26,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.9",
+            "got_section_title": "Passenger Redressal"
+          },
+          {
+            "clause": "3.10.1",
+            "chunk": 27,
+            "clause_ok": true,
+            "section_ok": true,
+            "page_ok": true,
+            "got_section": "3.10",
+            "got_section_title": "General"
+          },
+          {
+            "clause": "3.10.2",
+            "chunk": 28,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": null,
+            "got_section_title": "6Th August, 2010"
+          },
+          {
+            "clause": "3.10.3",
+            "chunk": null,
+            "clause_ok": false,
+            "section_ok": false,
+            "page_ok": false,
+            "got_section": null,
+            "got_section_title": null
+          },
+          {
+            "clause": "3.10.4",
+            "chunk": 29,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "3.10.3",
+            "got_section_title": "Airline shall display policy on their respective websites about passenger handling"
+          },
+          {
+            "clause": "3.10.5",
+            "chunk": 29,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "3.10.3",
+            "got_section_title": "Airline shall display policy on their respective websites about passenger handling"
+          },
+          {
+            "clause": "3.10.6",
+            "chunk": 29,
+            "clause_ok": true,
+            "section_ok": false,
+            "page_ok": true,
+            "got_section": "3.10.3",
+            "got_section_title": "Airline shall display policy on their respective websites about passenger handling"
+          }
+        ],
+        "chunks": [
+          {
+            "index": 0,
+            "section_id": null,
+            "section_title": "Document header",
+            "clause_ids": [],
+            "pages": [
+              1,
+              1
+            ],
+            "words": 6,
+            "text_start": "Rev. 4, dated 25th Jan, 2023"
+          },
+          {
+            "index": 1,
+            "section_id": null,
+            "section_title": "Series M Part Iv",
+            "clause_ids": [],
+            "pages": [
+              1,
+              1
+            ],
+            "words": 33,
+            "text_start": "ISSUE I, DATED 6TH AUGUST, 2010                     EFFECTIVE: 15th February 2023 File No."
+          },
+          {
+            "index": 2,
+            "section_id": "1",
+            "section_title": "INTRODUCTION",
+            "clause_ids": [
+              "1.1"
+            ],
+            "pages": [
+              1,
+              1
+            ],
+            "words": 70,
+            "text_start": "1.1 In view of rapid expansion of air services within India and on international routes to"
+          },
+          {
+            "index": 3,
+            "section_id": "1.2",
+            "section_title": "The Government accordingly considers it necessary to raise the standards of",
+            "clause_ids": [
+              "1.3",
+              "1.4"
+            ],
+            "pages": [
+              1,
+              1
+            ],
+            "words": 158,
+            "text_start": "protection both to strengthen the rights of the passengers and to ensure that the airlines"
+          },
+          {
+            "index": 4,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [
+              "1.5",
+              "1.6"
+            ],
+            "pages": [
+              2,
+              2
+            ],
+            "words": 248,
+            "text_start": "2 Rev. 4, dated 25th Jan, 2023 of force majeure i.e. extraordinary circumstance(s) beyond "
+          },
+          {
+            "index": 5,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [
+              "1.6",
+              "1937",
+              "1.7"
+            ],
+            "pages": [
+              2,
+              2
+            ],
+            "words": 46,
+            "text_start": "1.6     This CAR is issued under the provisions of Rule 133 A of the Aircraft Rules,\n1937 "
+          },
+          {
+            "index": 6,
+            "section_id": "2.1",
+            "section_title": "Airline  means  an  air  transport  undertaking  with  a  valid  Operating  Permit",
+            "clause_ids": [
+              "2.2",
+              "2.3",
+              "2.4"
+            ],
+            "pages": [
+              2,
+              2
+            ],
+            "words": 126,
+            "text_start": "operating Scheduled or Non Scheduled services.\n2.2 Operating airline means an airline that"
+          },
+          {
+            "index": 7,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [
+              "2.5",
+              "2.6"
+            ],
+            "pages": [
+              3,
+              3
+            ],
+            "words": 79,
+            "text_start": "3 Rev. 4, dated 25th Jan, 2023\n2.5     A person with reduced mobility shall be as is defin"
+          },
+          {
+            "index": 8,
+            "section_id": "2.7",
+            "section_title": "Volunteer  means  a  person  who  has  presented  himself  for  boarding  and",
+            "clause_ids": [
+              "2.8",
+              "2.9",
+              "2.10"
+            ],
+            "pages": [
+              3,
+              3
+            ],
+            "words": 95,
+            "text_start": "responds positively to the air carrier's call for passengers who are prepared to surrender"
+          },
+          {
+            "index": 9,
+            "section_id": "3.1",
+            "section_title": "Information about Flights and Reservations",
+            "clause_ids": [
+              "3.1.1"
+            ],
+            "pages": [
+              3,
+              3
+            ],
+            "words": 54,
+            "text_start": "3.1.1  While making enquiries or making a booking for a flight through an airline or its d"
+          },
+          {
+            "index": 10,
+            "section_id": "3.1.2",
+            "section_title": "Unless   a   passenger   specifies,   the   airline/agent   must   provide   neutral",
+            "clause_ids": [],
+            "pages": [
+              3,
+              3
+            ],
+            "words": 67,
+            "text_start": "information on the different options available for a journey ranked in the following order"
+          },
+          {
+            "index": 11,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [
+              "3.1.3"
+            ],
+            "pages": [
+              4,
+              4
+            ],
+            "words": 73,
+            "text_start": "4 Rev. 4, dated 25th Jan, 2023\n3.1.3 The airline or its designated travel agent must pass "
+          },
+          {
+            "index": 12,
+            "section_id": "3.2",
+            "section_title": "Denied Boarding",
+            "clause_ids": [
+              "3.2.1",
+              "3.2.2"
+            ],
+            "pages": [
+              4,
+              4
+            ],
+            "words": 212,
+            "text_start": "3.2.1  When the number of passengers, who have been given confirmed bookings for travel on"
+          },
+          {
+            "index": 13,
+            "section_id": "3.2",
+            "section_title": "Denied Boarding",
+            "clause_ids": [
+              "3.2.3"
+            ],
+            "pages": [
+              4,
+              4
+            ],
+            "words": 108,
+            "text_start": "b) An amount equal to 400% of booked one-way basic fare plus airline fuel charge, subject "
+          },
+          {
+            "index": 14,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [],
+            "pages": [
+              5,
+              5
+            ],
+            "words": 48,
+            "text_start": "5 Rev. 4, dated 25th Jan, 2023 accordance with the provisions of Para 3.2.2 of this CAR, w"
+          },
+          {
+            "index": 15,
+            "section_id": "3.3",
+            "section_title": "Cancellation of Flight",
+            "clause_ids": [
+              "3.3.1",
+              "3.3.2"
+            ],
+            "pages": [
+              5,
+              5
+            ],
+            "words": 213,
+            "text_start": "3.3.1  In order to reduce inconvenience caused to the passengers as a result of the cancel"
+          },
+          {
+            "index": 16,
+            "section_id": "3.3",
+            "section_title": "Cancellation of Flight",
+            "clause_ids": [],
+            "pages": [
+              5,
+              5
+            ],
+            "words": 62,
+            "text_start": "c) INR 10,000 or booked one-way basic fare plus airline fuel charge, whichever is less for"
+          },
+          {
+            "index": 17,
+            "section_id": "3.3.3",
+            "section_title": "No financial compensation shall be payable to passengers who have not",
+            "clause_ids": [
+              "3.8.1",
+              "3.3.4"
+            ],
+            "pages": [
+              5,
+              5
+            ],
+            "words": 145,
+            "text_start": "provided adequate contact information (email id or a phone number) at the time of making b"
+          },
+          {
+            "index": 18,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [
+              "3.3.5"
+            ],
+            "pages": [
+              6,
+              6
+            ],
+            "words": 49,
+            "text_start": "6 Rev. 4, dated 25th Jan, 2023 control of the airline (as described in Para 1.4 and Para 1"
+          },
+          {
+            "index": 19,
+            "section_id": "3.4",
+            "section_title": "Delays in Flight",
+            "clause_ids": [
+              "3.4.1",
+              "3.4.2",
+              "3.4.3",
+              "0300",
+              "3.4.4"
+            ],
+            "pages": [
+              6,
+              6
+            ],
+            "words": 245,
+            "text_start": "3.4.1 The airlines shall provide facilities in accordance with Para 3.8.1 (a) if the passe"
+          },
+          {
+            "index": 20,
+            "section_id": "3.4",
+            "section_title": "Delays in Flight",
+            "clause_ids": [
+              "3.4.4",
+              "1.5",
+              "3.4.5"
+            ],
+            "pages": [
+              6,
+              6
+            ],
+            "words": 75,
+            "text_start": "3.4.4  An operating airline shall not be obliged to adhere to Para 3.8 if the delay is cau"
+          },
+          {
+            "index": 21,
+            "section_id": "3.5",
+            "section_title": "Downgrading",
+            "clause_ids": [
+              "3.5.1"
+            ],
+            "pages": [
+              6,
+              6
+            ],
+            "words": 43,
+            "text_start": "3.5.1 In case the passenger is downgraded involuntarily and is carried in a class lower th"
+          },
+          {
+            "index": 22,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [
+              "3500"
+            ],
+            "pages": [
+              7,
+              7
+            ],
+            "words": 58,
+            "text_start": "7 Rev. 4, dated 25th Jan, 2023\nb)  For international sector:\uf0b7 30% of the cost of ticket in"
+          },
+          {
+            "index": 23,
+            "section_id": "3.6",
+            "section_title": "Compensation by Foreign Carriers",
+            "clause_ids": [
+              "3.6.1"
+            ],
+            "pages": [
+              7,
+              7
+            ],
+            "words": 36,
+            "text_start": "3.6.1  In the case of foreign carriers, the amount of compensation paid to the passengers "
+          },
+          {
+            "index": 24,
+            "section_id": "3.7",
+            "section_title": "Mode of Compensation",
+            "clause_ids": [
+              "3.7.1"
+            ],
+            "pages": [
+              7,
+              7
+            ],
+            "words": 32,
+            "text_start": "3.7.1  The compensation referred to in Para 3.2.2 and 3.3.2 shall be paid in cash, by bank"
+          },
+          {
+            "index": 25,
+            "section_id": "3.8",
+            "section_title": "Facilities to be offered to Passengers",
+            "clause_ids": [
+              "3.8.1",
+              "3.8.2"
+            ],
+            "pages": [
+              7,
+              7
+            ],
+            "words": 47,
+            "text_start": "3.8.1   Passengers shall be offered free of charge the following:\na) Meals and refreshment"
+          },
+          {
+            "index": 26,
+            "section_id": "3.9",
+            "section_title": "Passenger Redressal",
+            "clause_ids": [
+              "3.9.1",
+              "3.9.2",
+              "3.9.3"
+            ],
+            "pages": [
+              7,
+              7
+            ],
+            "words": 84,
+            "text_start": "3.9.1 When affected by denied boarding, a cancellation or a long delay, the passenger may "
+          },
+          {
+            "index": 27,
+            "section_id": "3.10",
+            "section_title": "General",
+            "clause_ids": [
+              "3.10.1"
+            ],
+            "pages": [
+              7,
+              7
+            ],
+            "words": 30,
+            "text_start": "3.10.1 If airlines offer a flight to/from an airport or terminal alternative to that for w"
+          },
+          {
+            "index": 28,
+            "section_id": null,
+            "section_title": "6Th August, 2010",
+            "clause_ids": [
+              "3.10.2"
+            ],
+            "pages": [
+              8,
+              8
+            ],
+            "words": 184,
+            "text_start": "8 Rev. 4, dated 25th Jan, 2023 shall bear the cost of transferring the passenger to/from t"
+          },
+          {
+            "index": 29,
+            "section_id": "3.10.3",
+            "section_title": "Airline shall display policy on their respective websites about passenger handling",
+            "clause_ids": [
+              "3.10.4",
+              "3.10.5",
+              "3.10.6"
+            ],
+            "pages": [
+              8,
+              8
+            ],
+            "words": 136,
+            "text_start": "in the event of cancellation and delays. Airline counters at airports shall disseminate re"
+          }
+        ]
+      }
+    }
+  ]
+}

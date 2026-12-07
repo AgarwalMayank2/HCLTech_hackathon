@@ -44,7 +44,7 @@ export VLLM_PORT VLLM_HOST VLLM_MODEL EMBED_MODEL LLM_MODEL LLM_URL
 export PORT := $(API_PORT)
 export HOST := $(strip $(API_HOST))
 
-.PHONY: help deploy preflight setup models up up-vllm warmup check-llm up-api ingest down status logs test eval calibrate reset distclean
+.PHONY: help deploy preflight setup models up up-vllm warmup check-llm up-api ingest down status logs test eval calibrate eval-d3m-offline eval-d3m reset distclean
 
 help: ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
@@ -186,6 +186,13 @@ eval: $(if $(LOCAL_VLLM),up-vllm,check-llm) ## eval on eval/corpus in a temporar
 
 calibrate: $(if $(LOCAL_VLLM),up-vllm,check-llm) ## print retrieval scores on the eval corpus to calibrate MIN_RELEVANCE
 	$(APP_VENV)/bin/python eval/calibrate.py
+
+eval-d3m-offline: $(APP_VENV)/.installed ## D3M CAR eval, stages 1-4 (parsing, chunking, retrieval, gate); no vLLM needed
+	$(APP_VENV)/bin/python eval/d3m/eval_ingestion.py --sweep 180,120,250
+	$(APP_VENV)/bin/python eval/d3m/eval_retrieval.py --chunk-sizes 180,120,250
+
+eval-d3m: $(if $(LOCAL_VLLM),up-vllm,check-llm) ## D3M CAR eval, end to end in a temporary instance -> eval/d3m/reports/e2e.md
+	$(APP_VENV)/bin/python eval/d3m/eval_e2e.py
 
 # ----------------------------------------------------------------------------- cleanup
 reset: down ## stop services and delete index, registry, audit log and uploads
