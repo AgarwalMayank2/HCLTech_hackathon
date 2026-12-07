@@ -1,0 +1,72 @@
+Use Case 2: AI-Powered Policy Document Q&A and Compliance Evidence Assistant
+Problem Statement and Participant Brief
+Use case
+Industry
+AI-Powered Policy Document Q&A and Compliance Evidence Assistant
+Enterprise Knowledge / Governance
+
+1. Problem Statement
+Employees and auditors often need to locate specific requirements across lengthy policy documents, SOPs and guidance notes. Manual searching is slow, version confusion can produce outdated answers, and unsupported AI responses can create compliance risk.
+Build a document-grounded assistant that answers policy questions with exact source references, compares relevant clauses when requested and abstains when the available documents do not support an answer. The goal is faster, traceable retrieval, not automated legal or compliance decisions.
+2. Functional Requirements
+ID
+Capability
+Requirement
+FR-01
+Document ingestion
+Accept PDF, DOCX or text policy documents; extract content and retain document title, version and effective date where available.
+FR-02
+Indexing / retrieval
+Chunk and index content; retrieve relevant passages for natural-language queries.
+FR-03
+Grounded Q&A
+Answer using retrieved content only, with cited document name and section/page or passage reference.
+FR-04
+Version awareness
+Prefer current approved versions where identified; flag conflicts or unknown version status.
+FR-05
+Clause comparison
+Compare two policy excerpts or versions and summarize supported differences.
+FR-06
+No-answer handling
+Abstain or ask clarifying questions when evidence is missing, weak or contradictory.
+FR-07
+Access controls
+Respect document-level visibility and avoid exposing restricted passages in answers or logs.
+FR-08
+Feedback / audit
+Capture question, retrieved passages, generated answer, citations and reviewer feedback.
+FR-09
+Evaluation metrics
+Report retrieval relevance, citation correctness, grounded-answer accuracy and abstention behavior.
+
+3. Expected Submission
+Working prototype: Upload/index sample policies and ask questions through a UI or API with clickable or readable citations.
+Evaluation report: Test questions with reference answers, retrieval and grounding metrics, failure analysis and limitations.
+Evidence-backed examples: At least three worked questions: directly answerable, cross-document comparison and unanswerable.
+Technical documentation: README, ingestion architecture, chunking strategy, retrieval design, version handling and security assumptions.
+4. Evaluation Guidance
+Dimension
+What good looks like
+Retrieval relevance
+Relevant source clauses rank highly and irrelevant similar wording is filtered.
+Answer grounding
+Every factual claim can be traced to an actual passage; citations identify the correct document and location.
+Version / conflict handling
+Outdated or contradictory documents are flagged rather than silently combined.
+Abstention quality
+System declines unsupported answers and explains what evidence is missing.
+Security / reproducibility
+Restricted content is not leaked and reviewers can reproduce answers from recorded sources.
+
+5. Scope Boundaries
+Use only approved public, synthetic or de-identified policy documents for the exercise.
+The system provides document-grounded information, not binding legal or compliance approval.
+Do not invent policy clauses, effective dates or citations; unknowns must be explicitly flagged.
+Any LLM, embeddings or search approach may be used if the candidate explains source fidelity and evaluation.
+6. Illustrative Input / Expected Output
+Illustrative synthetic example; candidates may define an equivalent schema.
+Input documents (synthetic): "Travel Policy v2, section 4: Claims must be submitted within 15 days of trip completion."
+Question: "When must travel expense claims be submitted?"
+Expected output: "Within 15 days of trip completion" with citation to Travel Policy v2, section 4.
+Question: "Are exceptions automatically approved?" Expected output: "The supplied document does not establish that; please check the exception policy or ask the policy owner."

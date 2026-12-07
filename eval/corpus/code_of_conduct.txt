@@ -1,0 +1,17 @@
+Code of Conduct
+Version: 4.0
+Effective Date: 1 March 2024
+Status: Approved
+Owner: Ethics Office
+Classification: Public
+
+# 1. Conflicts of Interest
+1.1 Employees must disclose any personal relationship or financial interest that could influence a business decision.
+
+# 2. Gifts and Hospitality
+2.1 Employees may accept gifts from business partners with a value of up to USD 100 per gift.
+2.2 Gifts with a value above USD 100 must be declared in the gifts register and approved by the line manager.
+2.3 Cash or cash equivalents must never be accepted.
+
+# 3. Speaking Up
+3.1 Concerns can be raised anonymously through the ethics hotline.

@@ -1,1 +1,60 @@
-# HCLTech_hackathon
+# Policy Document Q&A and Compliance Evidence Assistant
+
+HCLTech hackathon, Use Case 2. Upload your policy documents (PDF, DOCX, TXT, MD) and ask questions. Answers cite
+the exact document, version and section. When versions of a policy, or different policies, give different answers,
+the response shows what each one says. When the documents don't support an answer, the assistant abstains.
+Everything runs locally: Qwen3-4B on vLLM, Qwen3-Embedding-0.6B, Qdrant and FastAPI. No cloud services, no Docker.
+
+Full design, evaluation and limitations: **[PIPELINE.md](PIPELINE.md)**.
+
+## Requirements
+
+| | |
+|---|---|
+| OS | Linux (vLLM and the service scripts are Linux-only) |
+| GPU | NVIDIA GPU with a working driver and ≥ 3.3 GB free VRAM (tested on a 4 GB RTX 2050). Without a GPU, see *Running without a GPU* |
+| Python | 3.10 – 3.13, with `venv` (Debian/Ubuntu: `sudo apt install python3-venv`) |
+| Tools | `make`, `curl`, `setsid`, `nohup` (standard on Linux) |
+| Disk / network | ~15 GB free; internet on the first run to download Python packages and the models from Hugging Face (~4 GB) |
+
+`make deploy` checks all of this first (`make preflight`) and says what is missing.
+
+## Quickstart
+
+```bash
+git clone <this repo> && cd HCLTech_hackathon
+make deploy            # first run: installs venvs + downloads models (several minutes), then starts everything
+```
+
+Open **http://127.0.0.1:8000**, drag your documents into the left panel and ask questions. The index starts
+empty; only documents you upload are used. To load a whole folder: `make ingest DIR=/path/to/your/policies`.
+
+| Command | |
+|---|---|
+| `make deploy` | Check the machine, install, download models, start vLLM + API (idempotent) |
+| `make status` / `make logs` / `make down` | Show / tail / stop the services |
+| `make ingest DIR=...` | Upload every PDF/DOCX/TXT/MD in a folder |
+| `make test` | Offline tests (no GPU or models needed) |
+| `make eval` | Evaluation on the synthetic eval corpus in a separate temporary instance → `eval/report.md` |
+| `make reset` | Stop and delete the index, audit log and uploaded files |
+| `make help` | All targets |
+
+The vLLM settings adapt to the GPU: with less than 10 GB free it uses the tested small-GPU profile (4k context);
+with more, an 8k context with CUDA graphs. Override with `VLLM_PROFILE=small|large`, or with `MAX_LEN`,
+`KV_CACHE_BYTES`, `GPU_UTIL`, `MAX_SEQS` (see `scripts/run_vllm.sh`). Ports: `make deploy API_PORT=9000 VLLM_PORT=9001`.
+
+## Running across devices
+
+* **Machine without a GPU, using another machine's GPU.** On the GPU machine:
+  `make deploy VLLM_HOST=0.0.0.0`. On the other machine: `make deploy LLM_URL=http://<gpu-machine>:8001`. Only the
+  API, UI and embeddings run locally (embeddings run on the CPU).
+* **Opening the UI from other devices:** `make deploy API_HOST=0.0.0.0`, then browse to `http://<this-machine>:8000`.
+  ⚠ There is **no sign-in**: anyone who can reach the port can read, upload and delete documents. Use this only on a
+  trusted network, or put it behind a VPN or a reverse proxy with authentication.
+
+Each machine keeps its own index under `storage/`, which is not in git. Documents are not synced between devices.
+
+## Layout
+
+`app/` service code · `app/static/index.html` UI · `scripts/` run/ingest helpers · `eval/` evaluation
+(synthetic corpus, question set, harness, latest report) · `tests/` offline tests · `PIPELINE.md` documentation.

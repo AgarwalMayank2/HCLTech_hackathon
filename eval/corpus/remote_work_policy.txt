@@ -1,0 +1,26 @@
+Remote Work Policy
+Version: 1.2
+Effective Date: 2024-07-01
+Status: Approved
+Owner: Human Resources
+Classification: Internal
+
+# 1. Eligibility
+1.1 Employees who have completed their probation period are eligible for remote work.
+1.2 Roles that require on-site presence, such as laboratory and facilities roles, are not eligible.
+
+# 2. Working Arrangements
+2.1 Eligible employees may work remotely for up to 3 days per week with line manager approval.
+2.2 Core collaboration hours are 10:00 to 15:00 local time, during which employees must be reachable.
+
+# 3. Equipment
+3.1 The company provides a laptop and one external monitor to remote workers.
+3.2 A one-time home office stipend of USD 300 is available on request.
+
+# 4. Security
+4.1 Company data must only be accessed through the company VPN.
+4.2 Public Wi-Fi may be used only while the VPN is connected.
+4.3 Work must not be performed in public places where screens can be overlooked.
+
+# 5. International Remote Work
+5.1 Working remotely from another country requires prior approval from HR and Legal and is limited to 20 working days per calendar year.
