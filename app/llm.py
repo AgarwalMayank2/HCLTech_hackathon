@@ -7,7 +7,7 @@ import re
 import httpx
 
 from . import prompts
-from .config import settings
+from .config import auth_headers, settings
 from .embeddings import tokens
 
 _SENT = re.compile(r"(?<=[.!?])\s+|\n+")
@@ -21,7 +21,9 @@ class _VLLM:
     """Qwen3-4B (AWQ) behind vLLM's OpenAI-compatible server, with JSON-schema guided decoding."""
 
     def __init__(self):
-        self._client = httpx.Client(base_url=settings.llm_url, timeout=settings.llm_timeout_s)
+        # service-to-service auth: every call to vLLM carries the shared key as a Bearer token
+        self._client = httpx.Client(base_url=settings.llm_url, timeout=settings.llm_timeout_s,
+                                    headers=auth_headers(settings.llm_api_key))
         self._max_model_len: int | None = None
 
     @property
@@ -30,7 +32,11 @@ class _VLLM:
 
     def _context_len(self) -> int:
         if self._max_model_len is None:
-            models = self._client.get("/v1/models").json().get("data", [])
+            r = self._client.get("/v1/models")
+            if r.status_code == 401:
+                raise LLMError("vLLM rejected the service credentials (401): the API and the LLM server must share "
+                               "the same SERVICE_API_KEY (.secrets/service_api_key)")
+            models = r.json().get("data", [])
             m = next((m for m in models if m.get("id") == settings.llm_model), {})
             self._max_model_len = int(m.get("max_model_len") or 4096)
         return self._max_model_len
@@ -71,6 +77,8 @@ class _VLLM:
                 r = self._client.post("/v1/chat/completions", json=body)
             except httpx.HTTPError as e:
                 raise LLMError(f"vLLM server not reachable at {settings.llm_url}: {e}") from e
+            if r.status_code == 401:
+                raise LLMError("vLLM rejected the service credentials (401): check SERVICE_API_KEY")
             if r.status_code >= 400:
                 raise LLMError(f"vLLM error {r.status_code}: {r.text[:300]}")
             content = r.json()["choices"][0]["message"].get("content") or ""

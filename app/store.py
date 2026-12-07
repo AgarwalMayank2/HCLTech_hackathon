@@ -154,7 +154,8 @@ def _prefer_current(hits, question):
 class VectorStore:
     def __init__(self):
         if settings.qdrant_url:
-            self.client = QdrantClient(url=settings.qdrant_url)
+            # a Qdrant server authenticates the API with its own key ("api-key" header), if configured
+            self.client = QdrantClient(url=settings.qdrant_url, api_key=settings.qdrant_api_key or None)
             self.mode = f"server:{settings.qdrant_url}"
         else:
             settings.qdrant_path.mkdir(parents=True, exist_ok=True)

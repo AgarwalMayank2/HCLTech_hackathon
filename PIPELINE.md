@@ -309,6 +309,26 @@ FR-07 (document-level visibility) is therefore **not implemented in this version
 behind SSO, store `allowed_roles` per document, and add a payload filter on `allowed_roles` to the Qdrant query in
 `store.VectorStore.search`. An earlier iteration did exactly this, with 0 leaks in its tests.
 
+### Service-to-service authentication
+
+The user side has no authentication. The backend services authenticate each other with one shared secret, the
+**service key** (`.secrets/service_api_key`, generated on deploy, mode 0600, git-ignored; overridable with
+`SERVICE_API_KEY`):
+
+* **API → vLLM.** Every call (`/v1/models`, `/tokenize`, `/v1/chat/completions`) carries
+  `Authorization: Bearer <service key>` (`app/config.auth_headers`, used by `app/llm.py` and `/health`). vLLM is
+  started with `--middleware vllm_service_auth.ServiceAuthMiddleware` (`scripts/vllm_service_auth.py`), which compares
+  SHA-256 digests in constant time and returns **401 on every route except `/health`**, the liveness probe. It refuses
+  to start without a key. vLLM's own `VLLM_API_KEY` check (which only covers `/v1/*`) is also set, as a second layer.
+* **API → OpenAI-compatible embedding server** (`EMBED_BACKEND=openai`): the same Bearer header (`EMBED_API_KEY`).
+* **API → Qdrant server** (`QDRANT_URL`): Qdrant's `api-key` header (`QDRANT_API_KEY`).
+* **Tooling → vLLM** (Makefile warm-up and remote check, eval LLM judge): the same Bearer header. The Makefile passes
+  it as a curl header file, so the key never appears in a command line.
+
+Verified on the running deployment: without a key or with a wrong key, `/v1/models`, `/tokenize`, `/metrics` and
+`/version` return 401; with the key, 200; `/health` stays open; the key does not appear in any process's argv; and a
+full question → answer run through the API works with authentication on. Tests: `tests/test_service_auth.py`.
+
 ---
 
 ## 8. Feedback and audit (FR-08)

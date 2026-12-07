@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 
 from . import audit, pipeline
-from .config import settings
+from .config import auth_headers, settings
 from .indexing import STATUSES, delete_document, ingest_file, location_of, update_metadata
 from .store import get_doc, list_docs, vector_store
 from .versioning import tag_for, version_label
@@ -84,8 +84,14 @@ def health():
               "embed_model": settings.embed_model, "llm_model": settings.llm_model}
     if settings.llm_backend == "vllm":
         try:
-            served = [m["id"] for m in httpx.get(f"{settings.llm_url}/v1/models", timeout=3).json().get("data", [])]
-            status["llm_server"] = {"reachable": True, "models": served, "ready": settings.llm_model in served}
+            r = httpx.get(f"{settings.llm_url}/v1/models", timeout=3, headers=auth_headers(settings.llm_api_key))
+            if r.status_code == 401:
+                status["llm_server"] = {"reachable": True, "authenticated": False, "ready": False,
+                                        "error": "service credentials rejected (check SERVICE_API_KEY)"}
+            else:
+                served = [m["id"] for m in r.json().get("data", [])]
+                status["llm_server"] = {"reachable": True, "authenticated": True, "models": served,
+                                        "ready": settings.llm_model in served}
         except Exception as e:  # noqa: BLE001
             status["llm_server"] = {"reachable": False, "error": str(e)}
     return status

@@ -365,7 +365,10 @@ def main():
     a = ap.parse_args()
     ds = load_dataset(a.dataset)
     ks = sorted({int(k) for k in a.ks.split(",")})
-    judge = Judge(a.judge_url, a.judge_model, os.getenv("JUDGE_API_KEY")) if a.judge_url else None
+    # a hosted judge uses JUDGE_API_KEY; the local vLLM requires the service-to-service key
+    judge_key = os.getenv("JUDGE_API_KEY") or os.getenv("SERVICE_API_KEY") or (
+        (ROOT / ".secrets" / "service_api_key").read_text().strip() if (ROOT / ".secrets" / "service_api_key").is_file() else None)
+    judge = Judge(a.judge_url, a.judge_model, judge_key) if a.judge_url else None
     only = set(a.ids.split(",")) if a.ids else None
     corpus = HERE / "corpus"
     if a.inprocess:

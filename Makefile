@@ -44,12 +44,12 @@ export VLLM_PORT VLLM_HOST VLLM_MODEL EMBED_MODEL LLM_MODEL LLM_URL
 export PORT := $(API_PORT)
 export HOST := $(strip $(API_HOST))
 
-.PHONY: help deploy preflight setup models up up-vllm warmup check-llm up-api ingest down status logs test eval calibrate eval-d3m-offline eval-d3m reset distclean
+.PHONY: help deploy preflight setup models secrets up up-vllm warmup check-llm up-api ingest down status logs test eval calibrate eval-d3m-offline eval-d3m reset distclean
 
 help: ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
 
-deploy: preflight setup models up ## one command: check machine, install, download models, start vLLM + API
+deploy: preflight setup models secrets up ## one command: check machine, install, download models, start vLLM + API
 	docs=$$(curl -sf $(API_URL)/health | $(APP_VENV)/bin/python -c "import json,sys; print(json.load(sys.stdin)['documents'])")
 	echo
 	echo "Deployed. UI + API: http://$(HOST):$(API_PORT)   (LLM server: $(LLM_URL))"
@@ -130,20 +130,32 @@ define start_service
 	echo "!! $(1) not ready after $(3)s - see $$logf"; exit 1
 endef
 
+# The service key travels as a curl header FILE (process substitution), never as a command-line argument.
+AUTH_HEADER := -H @<(printf 'Authorization: Bearer %s\n' "$$(scripts/service_key.sh)")
+
+secrets: ## create the service-to-service key (.secrets/service_api_key, mode 0600) if missing
+	scripts/service_key.sh >/dev/null
+	echo ">> service authentication key: .secrets/service_api_key (API <-> LLM/embedding/Qdrant servers)"
+
 up: $(if $(LOCAL_VLLM),up-vllm warmup,check-llm) up-api ## start vLLM (if local) and the API, wait until healthy
 
-up-vllm: $(VLLM_VENV)/.installed
-	$(call start_service,vllm,$(LLM_URL)/v1/models,$(VLLM_START_TIMEOUT),scripts/run_vllm.sh)
+up-vllm: $(VLLM_VENV)/.installed secrets
+	$(call start_service,vllm,$(LLM_URL)/health,$(VLLM_START_TIMEOUT),scripts/run_vllm.sh)
 
 warmup: # first generation loads GPU kernels (~10 s): do it now, outside the audit log
-	curl -sf $(LLM_URL)/v1/chat/completions -H 'Content-Type: application/json' \
-	  -d '{"model":"$(LLM_MODEL)","messages":[{"role":"user","content":"ok"}],"max_tokens":4,"chat_template_kwargs":{"enable_thinking":false}}' \
-	  >/dev/null && echo ">> vllm warmed up" || echo "!! vllm warm-up failed (first question will be slower)"
+	code=$$(curl -s -o /dev/null -w '%{http_code}' $(LLM_URL)/v1/chat/completions $(AUTH_HEADER) -H 'Content-Type: application/json' \
+	  -d '{"model":"$(LLM_MODEL)","messages":[{"role":"user","content":"ok"}],"max_tokens":4,"chat_template_kwargs":{"enable_thinking":false}}')
+	case $$code in
+	  200) echo ">> vllm warmed up (service authentication ok)" ;;
+	  401) echo "!! vLLM rejected the service key (401): restart it with 'make down && make deploy'"; exit 1 ;;
+	  *)   echo "!! vllm warm-up failed (HTTP $$code); the first question will be slower" ;;
+	esac
 
-check-llm: # remote LLM server must be reachable and serve LLM_MODEL
-	models=$$(curl -sf --max-time 10 $(LLM_URL)/v1/models) || { echo "!! LLM server $(LLM_URL) not reachable"; exit 1; }
-	echo "$$models" | grep -q '"$(LLM_MODEL)"' && echo ">> remote LLM $(LLM_URL) serves $(LLM_MODEL)" \
-	  || { echo "!! $(LLM_URL) does not serve model '$(LLM_MODEL)'"; exit 1; }
+check-llm: secrets # remote LLM server must be reachable, accept our service key and serve LLM_MODEL
+	curl -sf --max-time 10 $(LLM_URL)/health >/dev/null || { echo "!! LLM server $(LLM_URL) not reachable"; exit 1; }
+	models=$$(curl -s --max-time 10 $(AUTH_HEADER) $(LLM_URL)/v1/models)
+	echo "$$models" | grep -q '"$(LLM_MODEL)"' && echo ">> remote LLM $(LLM_URL) serves $(LLM_MODEL) (authenticated)" \
+	  || { echo "!! $(LLM_URL) rejected the service key or does not serve '$(LLM_MODEL)': use the GPU host's key (SERVICE_API_KEY / .secrets/service_api_key)"; exit 1; }
 
 up-api: $(APP_VENV)/.installed
 	$(call start_service,api,$(API_URL)/health,$(API_START_TIMEOUT),scripts/run.sh)

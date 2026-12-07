@@ -40,10 +40,19 @@ case "$PROFILE" in
 esac
 echo "vLLM profile: $PROFILE (${FREE_MB} MiB GPU memory free on GPU $GPU_INDEX)"
 
+# Service-to-service auth: every route except /health needs "Authorization: Bearer <service key>".
+# The key goes through the environment (not argv, which other local users could read with `ps`).
+SERVICE_API_KEY="$(scripts/service_key.sh)"
+export SERVICE_API_KEY
+export VLLM_API_KEY="$SERVICE_API_KEY"   # vLLM's own /v1 check as a second layer
+export PYTHONPATH="$PWD/scripts${PYTHONPATH:+:$PYTHONPATH}"
+echo "service authentication: enabled (all routes except /health)"
+
 # shellcheck disable=SC2086  # VLLM_EXTRA_ARGS is intentionally word-split
 exec .venv-vllm/bin/vllm serve "$MODEL" \
   --served-model-name "${LLM_MODEL:-qwen3-4b}" \
   --host "${VLLM_HOST:-127.0.0.1}" --port "${VLLM_PORT:-8001}" \
   --seed 42 \
+  --middleware vllm_service_auth.ServiceAuthMiddleware \
   "${ARGS[@]}" \
   ${VLLM_EXTRA_ARGS:-}

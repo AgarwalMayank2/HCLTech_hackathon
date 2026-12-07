@@ -8,7 +8,7 @@ import re
 
 import httpx
 
-from .config import settings
+from .config import auth_headers, settings
 
 # Qwen3-Embedding is instruction-aware: queries get a task instruction, documents are embedded as-is.
 QUERY_INSTRUCTION = "Given a question about company policies, procedures or guidelines, retrieve the policy passages that answer it"
@@ -47,7 +47,8 @@ class _OpenAIEmbedder:
     """Any OpenAI-compatible /v1/embeddings server (e.g. `vllm serve Qwen/Qwen3-Embedding-0.6B` on a bigger GPU)."""
 
     def __init__(self):
-        self._client = httpx.Client(base_url=settings.embed_url, timeout=120)
+        self._client = httpx.Client(base_url=settings.embed_url, timeout=120,
+                                    headers=auth_headers(settings.embed_api_key))
         self.name = f"openai-compatible:{settings.embed_model}@{settings.embed_url}"
 
     def _embed(self, texts: list[str]) -> list[list[float]]:

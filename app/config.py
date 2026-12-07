@@ -11,6 +11,21 @@ def _env(name: str, default):
     return os.getenv(name, str(default))
 
 
+def auth_headers(key: str) -> dict:
+    """Headers for an authenticated service-to-service call (empty when no key is configured)."""
+    return {"Authorization": f"Bearer {key}"} if key else {}
+
+
+def _service_key() -> str:
+    """Shared secret for service-to-service calls: $SERVICE_API_KEY, else .secrets/service_api_key (created by
+    scripts/service_key.sh on deploy). Empty when neither exists (e.g. offline tests)."""
+    key = os.getenv("SERVICE_API_KEY", "").strip()
+    if key:
+        return key
+    f = BASE_DIR / ".secrets" / "service_api_key"
+    return f.read_text().strip() if f.is_file() else ""
+
+
 class Settings:
     # --- storage -----------------------------------------------------------
     data_dir = Path(_env("DATA_DIR", BASE_DIR / "storage"))
@@ -19,6 +34,14 @@ class Settings:
     qdrant_url = _env("QDRANT_URL", "")        # set to e.g. http://localhost:6333 to use a Qdrant server
     collection = _env("QDRANT_COLLECTION", "policy_chunks")
     sqlite_path = data_dir / "app.db"          # document registry + audit log + feedback
+
+    # --- service-to-service authentication (backend only; the UI/API itself needs no credentials) -----------
+    # Sent as "Authorization: Bearer <key>" to vLLM and to an OpenAI-compatible embedding server; each can be
+    # overridden separately. Qdrant servers use their own key (sent in the "api-key" header) only if set.
+    service_api_key = _service_key()
+    llm_api_key = _env("LLM_API_KEY", service_api_key)
+    embed_api_key = _env("EMBED_API_KEY", service_api_key)
+    qdrant_api_key = _env("QDRANT_API_KEY", "")
 
     # --- models ------------------------------------------------------------
     # Generation: Qwen3-4B (AWQ 4-bit) served by vLLM's OpenAI-compatible server (scripts/run_vllm.sh)

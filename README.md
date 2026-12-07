@@ -69,13 +69,35 @@ with more, an 8k context with CUDA graphs. Override with `VLLM_PROFILE=small|lar
 ## Running across devices
 
 * **Machine without a GPU, using another machine's GPU.** On the GPU machine:
-  `make deploy VLLM_HOST=0.0.0.0`. On the other machine: `make deploy LLM_URL=http://<gpu-machine>:8001`. Only the
-  API, UI and embeddings run locally (embeddings run on the CPU).
+  `make deploy VLLM_HOST=0.0.0.0`. On the other machine, use **the GPU machine's service key** (see *Service-to-service
+  security*): copy its `.secrets/service_api_key` file, or set `SERVICE_API_KEY`, then
+  `make deploy LLM_URL=http://<gpu-machine>:8001`. Only the API, UI and embeddings run locally (embeddings run on the CPU).
 * **Opening the UI from other devices:** `make deploy API_HOST=0.0.0.0`, then browse to `http://<this-machine>:8000`.
   ⚠ There is **no sign-in**: anyone who can reach the port can read, upload and delete documents. Use this only on a
   trusted network, or put it behind a VPN or a reverse proxy with authentication.
 
 Each machine keeps its own index under `storage/`, which is not in git. Documents are not synced between devices.
+
+## Service-to-service security
+
+Users of the UI and API need **no credentials**. Authentication applies only between the backend services:
+
+| Call | How it is authenticated |
+|---|---|
+| API → vLLM (LLM server) | `Authorization: Bearer <service key>` on every request. vLLM runs with `scripts/vllm_service_auth.py`, which returns **401 on every route except `/health`**. That includes `/tokenize`, `/metrics` and `/version`, which vLLM's built-in `--api-key` check leaves open |
+| API → embedding server (`EMBED_BACKEND=openai`) | Same Bearer header (`EMBED_API_KEY`, defaults to the service key) |
+| API → Qdrant server (`QDRANT_URL`) | Qdrant's own `api-key` header (`QDRANT_API_KEY`) |
+| Makefile warm-up / checks, eval LLM judge → vLLM | Same Bearer header |
+
+* **The key** is generated on first `make deploy` (or `make secrets`) into `.secrets/service_api_key`: 256 random bits,
+  file mode `0600`, directory `0700`, git-ignored. `SERVICE_API_KEY` in the environment overrides it. The key is passed
+  through environment variables and curl header files, never on a command line, so it doesn't appear in `ps`.
+* **A machine whose API uses this GPU's vLLM needs the same key.** A wrong or missing key gives a clear "service
+  credentials rejected" error in `/health` and in answers.
+* **Across machines the key travels over plain HTTP.** Use a trusted network, a VPN or an SSH tunnel, or start vLLM with
+  TLS (`VLLM_EXTRA_ARGS="--ssl-keyfile … --ssl-certfile …"` and an `https://` `LLM_URL`).
+* **To rotate the key:** delete `.secrets/service_api_key` and run `make down && make deploy`. Copy the new key to any
+  other machine that uses this GPU.
 
 ## Layout
 
