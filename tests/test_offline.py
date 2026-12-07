@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 _tmp = tempfile.mkdtemp(prefix="policyqa-test-")
-os.environ.update({"DATA_DIR": _tmp, "EMBED_BACKEND": "hash", "LLM_BACKEND": "extractive", "MIN_RELEVANCE": "0.2"})
+os.environ.update({"DATA_DIR": _tmp, "QDRANT_URL": "", "QDRANT_COLLECTION": "test_policy_chunks", "EMBED_BACKEND": "hash", "LLM_BACKEND": "extractive", "MIN_RELEVANCE": "0.2"})
 sys.path.insert(0, str(ROOT))
 
 import pytest  # noqa: E402
@@ -133,3 +133,170 @@ def test_delete_document(client):
     d = _docs(client)[("Data Retention Standard", "1.1")]
     assert client.delete(f"/documents/{d['doc_id']}").status_code == 200
     assert client.get(f"/documents/{d['doc_id']}").status_code == 404
+
+
+def test_revision_subject_and_cross_page_bullets():
+    from app.ingestion import ParsedDocument, _pdf_lines
+
+    header = ["CIVIL AVIATION REQUIREMENTS", "SERIES M PART IV", "SECTION 3", "6TH AUGUST, 2010"]
+    pages = [
+        ["1", "Rev. 4, dated 25th Jan, 2023", "ISSUE I EFFECTIVE: 15th February 2023",
+         "Subject: Facilities for passengers", "affected by delays.", "1. Introduction", "1.1 Rules apply."],
+        header + ["2", "Rev. 4, dated 25th Jan, 2023", "3.5 Downgrading",
+                  "3.5.1 In case the passenger is downgraded", "the airline shall reimburse as follows:",
+                  "a) Domestic flights cost 75%."],
+        header + ["3", "Rev. 4, dated 25th Jan, 2023", "b) International flights",
+                  "• 50% for distances from 1500 to", "3500 km.", "3.6 Other rules", "3.6.1 Policies vary."],
+    ]
+    doc = ParsedDocument(_pdf_lines(pages), "pdf")
+    meta = extract_metadata(doc, "renamed.pdf")
+    assert (meta.title, meta.version, meta.effective_date) == ("Facilities for passengers affected by delays.", "4", "2023-02-15")
+    assert meta.status == "unknown"
+    chunk, = [c for c in chunk_document(doc.lines, meta.title) if c.section_id == "3.5"]
+    assert (chunk.page_start, chunk.page_end, chunk.clause_ids) == (2, 3, ["3.5.1"])
+    assert "1500 to 3500 km" in chunk.text and "Domestic" in chunk.text and "CIVIL" not in chunk.text
+
+
+def test_strict_word_limit_overlap_and_pages():
+    from app.ingestion import Line
+
+    words = [f"word{i}" for i in range(27)]
+    lines = [Line(" ".join(words[:10]), 2), Line(" ".join(words[10:]), 3)]
+    chunks = chunk_document(lines, "Policy", max_words=10, overlap_words=0)
+    assert [w for c in chunks for w in c.text.split()] == words
+    assert [(c.page_start, c.page_end) for c in chunks] == [(2, 2), (3, 3), (3, 3)]
+    chunks = chunk_document(lines, "Policy", max_words=10, overlap_words=3)
+    assert all(len(c.text.split()) <= 10 for c in chunks)
+    assert chunks[0].text.split()[-3:] == chunks[1].text.split()[:3]
+    assert (chunks[1].page_start, chunks[1].page_end) == (2, 3)
+
+
+def test_docx_table_and_unapproved_status(tmp_path):
+    from docx import Document
+
+    doc = Document()
+    doc.add_paragraph("Title: Claims")
+    doc.add_paragraph("Status: Not approved")
+    doc.add_heading("Allowances", level=1)
+    table = doc.add_table(rows=2, cols=2)
+    table.cell(0, 0).merge(table.cell(0, 1)).text = "Domestic rates"
+    table.cell(1, 0).text = table.cell(1, 1).text = "100"
+    path = tmp_path / "claims.docx"
+    doc.save(path)
+    parsed = parse_file(path)
+    assert extract_metadata(parsed, path.name).status == "unknown"
+    assert "Domestic rates\n100 | 100" in chunk_document(parsed.lines, "Claims")[-1].text
+
+
+def test_renumbered_sections():
+    from types import SimpleNamespace
+    from app.versioning import _counterpart
+
+    old = {"section_id": "3.5", "section_title": "Foreign carriers", "clause_ids": ["3.5.1"],
+           "text": "3.5.1 Foreign carriers follow the compensation rules."}
+    unrelated = SimpleNamespace(payload={**old, "section_title": "Downgrading", "text": "3.5.1 Refund for a lower class."})
+    moved = SimpleNamespace(payload={**old, "section_id": "3.6", "clause_ids": ["3.6.1"],
+                                     "text": old["text"].replace("3.5", "3.6")})
+    assert _counterpart(old, [unrelated]) is None
+    assert _counterpart(old, [unrelated, moved]) is moved
+
+
+def test_hybrid_roundtrip_edit_duplicate_and_failed_file(client):
+    from app.store import vector_store
+    from app.embeddings import get_embedder
+
+    data = b"Title: Boarding Rules\nVersion: 4\n3.5 Downgrading\n3.5.1 Refunds apply to DG-318 passengers."
+    files = [("files", ("broken.pdf", b"not a pdf")), ("files", ("rules.txt", data))]
+    bad, good = client.post("/documents", files=files).json()["results"]
+    assert not bad["ok"] and good["ok"]
+    doc_id = good["doc"]["doc_id"]
+    vs = vector_store()
+    before = vs.count()
+    assert client.post("/documents", files={"files": ("copy.txt", data)}).json()["results"][0]["duplicate"]
+    assert vs.count() == before
+    pts = vs.chunks_of_doc(doc_id)
+    assert all(set(p.vector) == {"dense", "sparse"} and p.vector["sparse"].indices for p in pts)
+    q = "DG-318"
+    hits = vs.search(get_embedder().embed_query(q), 10, doc_ids=[doc_id], question=q)
+    assert hits[0].sparse_rank == 1 and hits[0].payload["clause_ids"] == ["3.5.1"]
+    assert all(h.payload["doc_id"] == doc_id for h in hits)
+    assert vs.search(get_embedder().embed_query(q), 10, doc_ids=[], question=q) == []
+    assert client.patch(f"/documents/{doc_id}", json={"title": "Airline ZYX", "version": "5"}).is_success
+    changed = vs.chunks_of_doc(doc_id)
+    assert pts[0].id == changed[0].id and pts[0].vector["dense"] != changed[0].vector["dense"]
+    assert pts[0].vector["sparse"] != changed[0].vector["sparse"]
+    assert client.delete(f"/documents/{doc_id}").is_success
+
+
+def test_preexisting_dense_index_upgrade(monkeypatch, tmp_path):
+    from qdrant_client import QdrantClient, models
+    from app import store
+
+    path = tmp_path / "legacy"
+    client = QdrantClient(path=str(path))
+    client.create_collection("old", vectors_config=models.VectorParams(size=2, distance=models.Distance.COSINE))
+    payload = {"doc_id": "demo", "chunk_index": 0, "title": "Example", "text": "Allowance XYZ-21"}
+    client.upsert("old", points=[models.PointStruct(id=42, vector=[1., 0.], payload=payload)])
+    client.close()
+    monkeypatch.setattr(store.settings, "qdrant_path", path)
+    monkeypatch.setattr(store.settings, "qdrant_url", "")
+    monkeypatch.setattr(store.settings, "collection", "old")
+    monkeypatch.setattr(store, "list_docs", lambda: [{"doc_id": "demo", "num_chunks": 1}])
+    for _ in range(2):
+        vs = store.VectorStore()
+        assert vs.collection == "old_hybrid" and vs.count() == vs.client.count("old").count == 1
+        hit, = vs.search([1., 0.], 3, question="XYZ-21")
+        assert hit.id == 42 and hit.sparse_rank == hit.dense_rank == 1 and hit.score == pytest.approx(1.)
+        vs.client.close()
+
+
+def test_failed_write_can_be_retried(client, monkeypatch):
+    from app.store import vector_store
+
+    vs = vector_store()
+    original = vs.upsert
+    count = vs.count()
+
+    def fail(*args):
+        original(*args)
+        raise RuntimeError("Simulated interruption after Qdrant write")
+
+    files = {"files": ("retry.txt", b"Title: Retry\n1. Example\n1.1 Test ingestion recovery.")}
+    with monkeypatch.context() as mp:
+        mp.setattr(vs, "upsert", fail)
+        assert not client.post("/documents", files=files).json()["results"][0]["ok"]
+    assert vs.count() == count and not any(d["title"] == "Retry" for d in client.get("/documents").json())
+    result = client.post("/documents", files=files).json()["results"][0]
+    assert result["ok"] and not result["duplicate"]
+    assert client.delete("/documents/" + result["doc"]["doc_id"]).is_success
+
+
+def test_adjacent_parts_and_query_diagnostics(client):
+    from app.pipeline import expand_continuations
+    from app.store import vector_store
+
+    body = "4.1 " + " ".join(f"term{i}" for i in range(200))
+    data = ("Title: Continuation Test\n4. Rules\n" + body).encode()
+    doc = client.post("/documents", files={"files": ("long.txt", data)}).json()["results"][0]["doc"]
+    parts = [p for p in vector_store().chunks_of_doc(doc["doc_id"]) if p.payload["section_id"] == "4"]
+    assert len(parts) == 2
+    extra = expand_continuations(parts[:1], {str(parts[0].id)})
+    assert [p.id for p in extra] == [parts[1].id]
+    assert client.delete("/documents/" + doc["doc_id"]).is_success
+    r = client.post("/query", json={"question": "When must travel expense claims be submitted?"}).json()
+    assert r["candidates"][0]["sparse_rank"] and r["candidates"][0]["fusion_score"] > 0
+    assert r["candidates"][0]["dense_rank"] and "page_end" in r["candidates"][0]
+
+
+def test_near_tie_preference_respects_history():
+    from types import SimpleNamespace
+    from app.store import _prefer_current
+
+    payload = {"family": "travel", "section_title": "Flights"}
+    old = SimpleNamespace(payload={**payload, "version_status": "superseded"}, fusion_score=.18, score=.75)
+    new = SimpleNamespace(payload={**payload, "version_status": "current", "is_current": True}, fusion_score=.17, score=.74)
+    pair = [old, new]
+    _prefer_current(pair, "What was allowed under version 1?")
+    assert pair == [old, new]
+    _prefer_current(pair, "Which flights qualify?")
+    assert pair == [new, old]

@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from .config import settings
 from .ingestion import Line
 
-_NUMBERED = re.compile(r"^\s*(?:section|clause|§)?\s*(\d+(?:\.\d+)*)[.)]?\s*[:\-–]?\s+(\S.*)$", re.IGNORECASE)
+_NUMBERED = re.compile(r"^\s*(?:section|clause|§)?\s*(\d{1,3}(?:\.\d+)*)[.)]?\s*[:\-–]?\s+(?!(?:km|hrs?|hours?|days?|years?|months?|minutes?|weeks?|percent)\b)(\S.*)$", re.IGNORECASE)
 _BULLET = re.compile(r"^\s*(?:[-•*▪●]|\(?[a-z]\)|\(?[ivx]+\))\s+", re.IGNORECASE)
 _SENT_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z(\"'])")
 _META_LINE = re.compile(r"^\s*(?:policy\s+|document\s+)?(?:title|version|revision|effective(?:\s+date)?|status|owner|classification|approved\s+by|applies\s+to|audience)\s*[:\-–]", re.IGNORECASE)
@@ -29,6 +29,7 @@ class Paragraph:
     text: str
     pages: set = field(default_factory=set)
     clause_id: str | None = None
+    page_spans: list[tuple[int, int, int]] = field(default_factory=list)  # start word, end word, page
 
 
 @dataclass
@@ -77,7 +78,10 @@ def _heading_info(line: Line) -> tuple[str | None, str] | None:
     short = _words(t) <= 12 and not re.search(r"[.;,:]$", t)
     if m:
         num, rest = m.group(1), m.group(2).strip()
-        if short and rest[:1].isupper() and not re.match(r"^\d", rest):
+        prose = re.search(r"\b(shall|must|means?|may|will|should|are|is|has|have|can|refers?)\b"
+                          r"|\b(the|of|by|to|on|a|in|and|for|or|with|under)$", rest, re.I)
+        if line.is_heading or (short and not prose and rest[:1].isupper() and
+                               (num.count(".") < 2 or rest.istitle() or rest.isupper())):
             return num, rest
         return None  # a numbered clause, handled as a paragraph
     if line.is_heading:
@@ -92,6 +96,7 @@ def build_sections(lines: list[Line], doc_title: str) -> list[Section]:
     stack: list[tuple[int, str]] = []  # (depth, label)
     current_para: Paragraph | None = None
     seen_title_line = False
+    active_clause = None
 
     def flush():
         nonlocal current_para
@@ -111,6 +116,7 @@ def build_sections(lines: list[Line], doc_title: str) -> list[Section]:
         h = _heading_info(line)
         if h:
             flush()
+            active_clause = None
             sec_id, title = h
             # numbered headings nest by their numbering depth; unnumbered headings are top level
             depth = sec_id.count(".") + 1 if sec_id else 1
@@ -124,7 +130,12 @@ def build_sections(lines: list[Line], doc_title: str) -> list[Section]:
         starts_new = bool(m) or bool(_BULLET.match(t)) or line.is_heading or _META_LINE.match(t)
         if starts_new or current_para is None:
             flush()
-            current_para = Paragraph(t, {line.page} if line.page else set(), m.group(1) if m else None)
+            if m:
+                active_clause = m.group(1)
+            current_para = Paragraph(t, {line.page} if line.page else set(),
+                                     active_clause if m or _BULLET.match(t) else None)
+            if line.page:
+                current_para.page_spans.append((0, _words(t), line.page))
         else:
             # PDF line wrap: continue the paragraph (fix hyphenated breaks)
             if current_para.text.endswith("-") and not current_para.text.endswith(" -"):
@@ -133,32 +144,39 @@ def build_sections(lines: list[Line], doc_title: str) -> list[Section]:
                 current_para.text += " " + t
             if line.page:
                 current_para.pages.add(line.page)
+                end = _words(current_para.text)
+                current_para.page_spans.append((end - _words(t), end, line.page))
     flush()
     return [s for s in sections if s.paragraphs]
 
 
 def _split_long(p: Paragraph, max_words: int, overlap_words: int) -> list[Paragraph]:
-    sents = _SENT_SPLIT.split(p.text)
-    out, cur = [], []
-    for s in sents:
-        if cur and _words(" ".join(cur + [s])) > max_words:
-            out.append(Paragraph(" ".join(cur), set(p.pages), p.clause_id))
-            # sentence-level overlap
-            keep = []
-            for prev in reversed(cur):
-                if _words(" ".join([prev] + keep)) > overlap_words:
-                    break
-                keep.insert(0, prev)
-            cur = keep
-        cur.append(s)
-    if cur:
-        out.append(Paragraph(" ".join(cur), set(p.pages), p.clause_id))
+    # Record sentence boundaries as word offsets. An oversized sentence still makes progress.
+    words = p.text.split()
+    ends = set()
+    pos = 0
+    for sentence in _SENT_SPLIT.split(p.text):
+        pos += _words(sentence)
+        ends.add(pos)
+    out, start, covered = [], 0, 0
+    while covered < len(words):
+        limit = min(start + max_words, len(words))
+        end = next((i for i in range(limit, covered, -1) if i in ends), limit)
+        pages = {pg for lo, hi, pg in p.page_spans if lo < end and hi > start}
+        out.append(Paragraph(" ".join(words[start:end]), pages or set(p.pages), p.clause_id))
+        covered = end
+        # Prefer a whole trailing sentence. Use a word overlap only for very long runs.
+        lower = max(start + 1, end - overlap_words)
+        start = next((i for i in range(lower, end) if i in ends), lower if end not in ends else end)
     return out
 
 
 def chunk_document(lines: list[Line], doc_title: str, max_words: int | None = None, overlap_words: int | None = None) -> list[Chunk]:
-    max_words = max_words or settings.chunk_max_words
-    overlap_words = overlap_words or settings.chunk_overlap_words
+    max_words = settings.chunk_max_words if max_words is None else max_words
+    overlap_words = settings.chunk_overlap_words if overlap_words is None else overlap_words
+    if max_words < 1 or overlap_words < 0:
+        raise ValueError("Chunk size must be positive and overlap cannot be negative.")
+    overlap_words = min(overlap_words, max_words - 1)
     chunks: list[Chunk] = []
     for sec in build_sections(lines, doc_title):
         paras: list[Paragraph] = []
@@ -185,11 +203,22 @@ def chunk_document(lines: list[Line], doc_title: str, max_words: int | None = No
                 )
             )
 
-        for p in paras:
+        # If a full clause and its bullets fit together, start a fresh chunk before splitting them.
+        for i, p in enumerate(paras):
+            if p.clause_id and group and group[-1].clause_id != p.clause_id:
+                size = 0
+                for j in range(i, len(paras)):
+                    part = paras[j]
+                    if part.clause_id != p.clause_id or size > max_words:
+                        break
+                    size += _words(part.text)
+                if size <= max_words < size + sum(_words(g.text) for g in group):
+                    emit(group)
+                    group = [group[-1]] if _words(group[-1].text) <= min(overlap_words, max_words - size) else []
             if group and _words("\n".join(g.text for g in group + [p])) > max_words:
                 emit(group)
                 last = group[-1]
-                group = [last] if _words(last.text) <= overlap_words else []
+                group = [last] if _words(last.text) <= min(overlap_words, max_words - _words(p.text)) else []
             group.append(p)
         if group:
             emit(group)

@@ -78,7 +78,8 @@ def ui():
 
 @app.get("/health")
 def health():
-    status = {"vector_store": vector_store().mode, "chunks_indexed": vector_store().count(),
+    status = {"collection": vector_store().collection, "retrieval": "dense+bm25-rrf",
+              "vector_store": vector_store().mode, "chunks_indexed": vector_store().count(),
               "documents": len(list_docs()), "embed_backend": settings.embed_backend, "llm_backend": settings.llm_backend,
               "embed_model": settings.embed_model, "llm_model": settings.llm_model}
     if settings.llm_backend == "vllm":
@@ -121,6 +122,9 @@ def upload(
                 log.info("indexed %s (%s chunks)", res["doc"]["doc_id"], res["doc"]["num_chunks"])
             except ValueError as e:
                 results.append({"filename": name, "ok": False, "error": str(e)})
+            except Exception:
+                log.exception("Indexing failed for %s", name)
+                results.append({"filename": name, "ok": False, "error": "Indexing failed. Check the embedding service and Qdrant logs."})
     return {"results": results}
 
 
@@ -139,7 +143,8 @@ def _doc_or_404(doc_id: str) -> dict:
 @app.get("/documents/{doc_id}")
 def document(doc_id: str):
     d = _doc_or_404(doc_id)
-    chunks = [{"chunk_id": str(p.id), "location": location_of(p.payload), "text": p.payload["text"]}
+    fields = ("chunk_index", "section_id", "section_title", "section_path", "clause_ids", "page_start", "page_end", "text")
+    chunks = [{"chunk_id": str(p.id), "location": location_of(p.payload), **{k: p.payload.get(k) for k in fields}}
               for p in vector_store().chunks_of_doc(doc_id)]
     return {"doc": _public_doc(d), "chunks": chunks}
 

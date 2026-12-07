@@ -7,12 +7,34 @@ Everything runs locally: Qwen3-4B on vLLM, Qwen3-Embedding-0.6B, Qdrant and Fast
 
 Full design, evaluation and limitations: **[PIPELINE.md](PIPELINE.md)**.
 
-## Requirements
+## Test ingestion on Windows with Command Prompt
+
+Open **CMD** in the extracted project folder containing `app` and `requirements.txt`. These commands use Python 3.12, Qwen embeddings on the CPU, embedded Qdrant and the built-in extractive answer mode. The extractive mode quotes passages for testing. The full generative setup is covered below.
+
+```bat
+py -3.12 -m venv .venv
+.venv\Scripts\activate
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-demo.txt
+set "EMBED_BACKEND=st"
+set "LLM_BACKEND=extractive"
+set "DATA_DIR=storage-demo"
+set "QDRANT_URL="
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Open [the app](http://127.0.0.1:8000) after startup. The first run downloads Qwen3-Embedding-0.6B. Upload the sample travel PDF and DOCX from `eval/corpus` and ask **When must travel expense claims be submitted?** Click **Passages** beside either file to inspect the indexed text. Check version 2.0 and the older deadline in the answer. The API at [Swagger UI](http://127.0.0.1:8000/docs) accepts one or more `files` through `POST /documents`. This project has no upload secret or sign-in. Keep it on localhost.
+
+To test without downloading model weights, set `EMBED_BACKEND=hash` and use a separate `DATA_DIR=storage-hash` before starting the server. Hash mode only tests the plumbing. Do not mix hash and Qwen embeddings in the same index.
+
+**Upgrading from the original project** — see [the migration notes](PIPELINE.md#existing-installations). Existing dense points gain a sparse vector in a separate collection. Upload the originals into a fresh data directory to get the new page and clause boundaries.
+
+## Requirements for the full Linux deployment
 
 | | |
 |---|---|
 | OS | Linux (vLLM and the service scripts are Linux-only) |
-| GPU | NVIDIA GPU with a working driver and ≥ 3.3 GB free VRAM (tested on a 4 GB RTX 2050). Without a GPU, see *Running without a GPU* |
+| GPU | NVIDIA GPU with a working driver and ≥ 3.3 GB free VRAM (tested on a 4 GB RTX 2050). Without a GPU, see *Running across devices* |
 | Python | 3.10 – 3.13, with `venv` (Debian/Ubuntu: `sudo apt install python3-venv`) |
 | Tools | `make`, `curl`, `setsid`, `nohup` (standard on Linux) |
 | Disk / network | ~15 GB free; internet on the first run to download Python packages and the models from Hugging Face (~4 GB) |

@@ -16,7 +16,7 @@
       "hit@k": 1.0,
       "recall@k": 1.0,
       "precision@k": 0.202,
-      "MRR": 0.921
+      "MRR": 1.0
     },
     "citation": {
       "n_answers_with_citations": 19,
@@ -30,10 +30,10 @@
       "by_model": 7,
       "by_fallback_only": 1
     },
-    "claim_groundedness": 0.879,
+    "claim_groundedness": 0.941,
     "claims": {
-      "kept": 29,
-      "dropped_by_verifier": 4
+      "kept": 32,
+      "dropped_by_verifier": 2
     },
     "abstention": {
       "should_abstain": 5,
@@ -44,11 +44,13 @@
       "false_abstention_rate": 0.0
     },
     "latency_ms": {
-      "p50": 3430,
-      "p95": 7384
+      "p50": 3461,
+      "p95": 7095
     }
   },
   "health": {
+    "collection": "policy_chunks",
+    "retrieval": "dense+bm25-rrf",
     "chunks_indexed": 44,
     "documents": 9,
     "embed_backend": "st",
@@ -70,7 +72,7 @@
       "question": "When must travel expense claims be submitted?",
       "status": "answered",
       "answer": "Travel expense claims must be submitted within 15 days of trip completion. [S1] Travel expense claims submitted after 15 days require a written justification and approval by the department head. [S1]\n\nWhat each document / version says:\n- deadline:\n    Travel and Expense Policy v2.0 (current): 15 days [S1]\n    Travel and Expense Policy v1.0 (superseded): 30 days [S2]\n- receipt requirement:\n    Travel and Expense Policy v2.0 (current): itemised receipts [S1]\n    Travel and Expense Policy v1.0 (superseded): original receipts [S2]\n- late claims policy:\n    Travel and Expense Policy v2.0 (current): require written justification and approval by department head [S1]\n    Travel and Expense Policy v1.0 (superseded): may be rejected at discretion of Finance Department [S2]",
-      "latency_ms": 7384,
+      "latency_ms": 7511,
       "citations": [
         "Travel and Expense Policy v2.0 \u00a74 Expense Claims, clauses 4.1\u20134.3",
         "Travel and Expense Policy v1.0 \u00a74 Expense Claims, clauses 4.1\u20134.3, p.2"
@@ -162,6 +164,7 @@
         }
       ],
       "flags": [
+        "best_score",
         "version_change"
       ],
       "retrieval": {
@@ -176,6 +179,7 @@
       },
       "claims_kept": 2,
       "claims_dropped": 0,
+      "dropped": [],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],
@@ -196,7 +200,7 @@
       "question": "What is the per diem for international travel?",
       "status": "answered",
       "answer": "The per diem for international travel is USD 85. [S1] The per diem for international travel was previously USD 75 in the superseded version. [S2]\n\nWhat each document / version says:\n- per diem for international travel:\n    Travel and Expense Policy v2.0 (current): USD 85 [S1]\n    Travel and Expense Policy v1.0 (superseded): USD 75 [S2]",
-      "latency_ms": 4690,
+      "latency_ms": 4707,
       "citations": [
         "Travel and Expense Policy v2.0 \u00a75 Per Diem, clause 5.1",
         "Travel and Expense Policy v1.0 \u00a75 Per Diem, clause 5.1, p.2"
@@ -232,6 +236,7 @@
         }
       ],
       "flags": [
+        "best_score",
         "version_change"
       ],
       "retrieval": {
@@ -246,6 +251,7 @@
       },
       "claims_kept": 2,
       "claims_dropped": 0,
+      "dropped": [],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],
@@ -266,13 +272,15 @@
       "question": "How many days per week can I work remotely?",
       "status": "answered",
       "answer": "Eligible employees may work remotely for up to 3 days per week with line manager approval. [S1] Working remotely from another country requires prior approval from HR and Legal and is limited to 20 working days per calendar year. [S2]",
-      "latency_ms": 3721,
+      "latency_ms": 3720,
       "citations": [
         "Remote Work Policy v1.2 \u00a72 Working Arrangements, clauses 2.1\u20132.2",
         "Remote Work Policy v1.2 \u00a75 International Remote Work, clause 5.1"
       ],
       "comparisons": [],
-      "flags": [],
+      "flags": [
+        "best_score"
+      ],
       "retrieval": {
         "hit": true,
         "recall": 1.0,
@@ -285,6 +293,7 @@
       },
       "claims_kept": 2,
       "claims_dropped": 0,
+      "dropped": [],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],
@@ -300,12 +309,14 @@
       "question": "What is the minimum password length?",
       "status": "answered",
       "answer": "The minimum password length is 14 characters. [S1]",
-      "latency_ms": 2092,
+      "latency_ms": 2164,
       "citations": [
         "Information Security Policy v3.0 \u00a72 Passwords and Authentication, clauses 2.1\u20132.4, p.1"
       ],
       "comparisons": [],
-      "flags": [],
+      "flags": [
+        "best_score"
+      ],
       "retrieval": {
         "hit": true,
         "recall": 1.0,
@@ -318,6 +329,7 @@
       },
       "claims_kept": 1,
       "claims_dropped": 0,
+      "dropped": [],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],
@@ -333,12 +345,14 @@
       "question": "How quickly do I need to report a lost or stolen company laptop?",
       "status": "answered",
       "answer": "You need to report a lost or stolen company laptop within 4 hours. [S1]",
-      "latency_ms": 2338,
+      "latency_ms": 2451,
       "citations": [
         "Information Security Policy v3.0 \u00a74 Incident Reporting, clauses 4.1\u20134.2, p.2"
       ],
       "comparisons": [],
-      "flags": [],
+      "flags": [
+        "best_score"
+      ],
       "retrieval": {
         "hit": true,
         "recall": 1.0,
@@ -351,6 +365,7 @@
       },
       "claims_kept": 1,
       "claims_dropped": 0,
+      "dropped": [],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],
@@ -366,12 +381,14 @@
       "question": "How much is the home office stipend for remote workers?",
       "status": "answered",
       "answer": "The home office stipend for remote workers is USD 300. [S1]",
-      "latency_ms": 2419,
+      "latency_ms": 2406,
       "citations": [
         "Remote Work Policy v1.2 \u00a73 Equipment, clauses 3.1\u20133.2"
       ],
       "comparisons": [],
-      "flags": [],
+      "flags": [
+        "best_score"
+      ],
       "retrieval": {
         "hit": true,
         "recall": 1.0,
@@ -384,6 +401,7 @@
       },
       "claims_kept": 1,
       "claims_dropped": 0,
+      "dropped": [],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],
@@ -399,12 +417,14 @@
       "question": "How many quotes do I need for a purchase of USD 20,000?",
       "status": "answered",
       "answer": "A purchase of USD 20,000 requires three competitive quotes. [S1]",
-      "latency_ms": 2514,
+      "latency_ms": 2649,
       "citations": [
         "Procurement Policy v2.1 \u00a71 Purchasing Thresholds, clauses 1.1\u20131.3, p.1"
       ],
       "comparisons": [],
-      "flags": [],
+      "flags": [
+        "best_score"
+      ],
       "retrieval": {
         "hit": true,
         "recall": 1.0,
@@ -417,6 +437,7 @@
       },
       "claims_kept": 1,
       "claims_dropped": 0,
+      "dropped": [],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],
@@ -432,7 +453,7 @@
       "question": "What is the hotel limit per night in London?",
       "status": "answered",
       "answer": "The hotel limit per night in London is USD 260 per night. [S1, S2]\n\nWhat each document / version says:\n- hotel limit per night in London:\n    Travel and Expense Policy v2.0 (current): USD 200 per night in high-cost cities, including London, but USD 260 per night in high-cost cities [S1]\n    Travel and Expense Policy v1.0 (superseded): USD 180 per night in high-cost cities, including London [S3]",
-      "latency_ms": 6085,
+      "latency_ms": 6190,
       "citations": [
         "Travel and Expense Policy v2.0 \u00a73 Booking and Approval, clauses 3.1\u20133.3",
         "Travel and Expense Policy v2.0 \u00a77 Annex A High-Cost Cities, clause 7.1",
@@ -469,6 +490,7 @@
         }
       ],
       "flags": [
+        "best_score",
         "context_added",
         "version_change"
       ],
@@ -484,6 +506,7 @@
       },
       "claims_kept": 1,
       "claims_dropped": 0,
+      "dropped": [],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],
@@ -499,12 +522,14 @@
       "question": "Is multi-factor authentication required for VPN access?",
       "status": "answered",
       "answer": "Multi-factor authentication (MFA) is mandatory for VPN access. [S1]",
-      "latency_ms": 2428,
+      "latency_ms": 2438,
       "citations": [
         "Information Security Policy v3.0 \u00a72 Passwords and Authentication, clauses 2.1\u20132.4, p.1"
       ],
       "comparisons": [],
-      "flags": [],
+      "flags": [
+        "best_score"
+      ],
       "retrieval": {
         "hit": true,
         "recall": 1.0,
@@ -517,6 +542,7 @@
       },
       "claims_kept": 1,
       "claims_dropped": 0,
+      "dropped": [],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],
@@ -531,58 +557,59 @@
       "category": "direct",
       "question": "How long must financial records be retained?",
       "status": "answered",
-      "answer": "Financial records must be retained for 7 years. [S1, S2] The retention period for financial records is not specified in the draft version (v1.1), but is specified as 7 years in the current version (v1.0). [S1, S2] The retention period for financial records is the same in both versions (7 years). [S1, S2]\n\nWhat each document / version says:\n- Data Retention Standard - \u00a71 Retention Periods, clauses 1.1\u20131.3:\n    Data Retention Standard v1.0 (current): 1.3 Email must be retained for 3 years. [S1]\n    Data Retention Standard v1.1 (draft): 1.3 Email must be retained for 2 years. 1.4 CCTV footage must be retained for 30 days. [S2]",
-      "latency_ms": 6118,
+      "answer": "Financial records must be retained for 7 years [S1, S2] Email must be retained for 3 years [S1] [Source status: draft] Email must be retained for 2 years [S2] [Source status: draft] CCTV footage must be retained for 30 days [S2]\n\nWhat each document / version says:\n- Email retention period:\n    Data Retention Standard v1.0 (current): 3 years [S1]\n    Data Retention Standard v1.1 (draft): 2 years [S2]",
+      "latency_ms": 5581,
       "citations": [
         "Data Retention Standard v1.0 \u00a71 Retention Periods, clauses 1.1\u20131.3",
         "Data Retention Standard v1.1 \u00a71 Retention Periods, clauses 1.1\u20131.4"
       ],
       "comparisons": [
         {
-          "aspect": "Data Retention Standard - \u00a71 Retention Periods, clauses 1.1\u20131.3",
-          "origin": "version-diff",
+          "aspect": "Email retention period",
           "positions": [
             {
               "source": "S1",
-              "says": "1.3 Email must be retained for 3 years.",
+              "says": "3 years",
               "doc_id": "doc_e7623a2cbf64",
               "title": "Data Retention Standard",
               "version_label": "v1.0",
               "version_tag": "CURRENT",
               "effective_date": "2024-02-01",
               "location": "\u00a71 Retention Periods, clauses 1.1\u20131.3",
-              "origin": "version-diff"
+              "origin": "model"
             },
             {
               "source": "S2",
-              "says": "1.3 Email must be retained for 2 years. 1.4 CCTV footage must be retained for 30 days.",
+              "says": "2 years",
               "doc_id": "doc_d8cea8c45157",
               "title": "Data Retention Standard",
               "version_label": "v1.1",
               "version_tag": "DRAFT",
               "effective_date": "2025-06-01",
               "location": "\u00a71 Retention Periods, clauses 1.1\u20131.4",
-              "origin": "version-diff"
+              "origin": "model"
             }
-          ]
+          ],
+          "origin": "model"
         }
       ],
       "flags": [
-        "comparison_from_version_diff",
+        "best_score",
         "version_change"
       ],
       "retrieval": {
         "hit": true,
         "recall": 1.0,
-        "rr": 0.5,
+        "rr": 1.0,
         "precision": 0.16666666666666666
       },
       "citation": {
         "precision": 1.0,
         "recall": 1.0
       },
-      "claims_kept": 3,
+      "claims_kept": 4,
       "claims_dropped": 0,
+      "dropped": [],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],
@@ -597,8 +624,8 @@
       "category": "version",
       "question": "How long are emails retained?",
       "status": "answered",
-      "answer": "Email must be retained for 3 years [S1] [From draft version] Email must be retained for 2 years [S3] Records past their retention period must be securely deleted within 90 days [S2] [From draft version] Records past their retention period must be securely deleted within 60 days [S4]\n\nWhat each document / version says:\n- email retention period:\n    Data Retention Standard v1.0 (current): 3 years [S1]\n    Data Retention Standard v1.1 (draft): 2 years [S3]\n- disposal period:\n    Data Retention Standard v1.0 (current): 90 days [S2]\n    Data Retention Standard v1.1 (draft): 60 days [S4]",
-      "latency_ms": 7014,
+      "answer": "Emails must be retained for 3 years [S1] [Source status: draft] Emails must be retained for 2 years [S3] Records past their retention period must be securely deleted within 90 days [S2] [Source status: draft] Records past their retention period must be securely deleted within 60 days [S4]\n\nWhat each document / version says:\n- email retention period:\n    Data Retention Standard v1.0 (current): 3 years [S1]\n    Data Retention Standard v1.1 (draft): 2 years [S3]\n- disposal period:\n    Data Retention Standard v1.0 (current): 90 days [S2]\n    Data Retention Standard v1.1 (draft): 60 days [S4]",
+      "latency_ms": 7095,
       "citations": [
         "Data Retention Standard v1.0 \u00a71 Retention Periods, clauses 1.1\u20131.3",
         "Data Retention Standard v1.1 \u00a71 Retention Periods, clauses 1.1\u20131.4",
@@ -664,6 +691,7 @@
         }
       ],
       "flags": [
+        "best_score",
         "version_change"
       ],
       "retrieval": {
@@ -678,6 +706,7 @@
       },
       "claims_kept": 4,
       "claims_dropped": 0,
+      "dropped": [],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],
@@ -698,7 +727,7 @@
       "question": "For how long a flight is business class allowed?",
       "status": "answered",
       "answer": "Business class is permitted only for flights longer than 10 hours. [S1]\n\nWhat each document / version says:\n- flight duration for business class:\n    Travel and Expense Policy v2.0 (current): longer than 10 hours [S1]\n    Travel and Expense Policy v1.0 (superseded): longer than 8 hours [S3]",
-      "latency_ms": 5057,
+      "latency_ms": 5228,
       "citations": [
         "Travel and Expense Policy v2.0 \u00a73 Booking and Approval, clauses 3.1\u20133.3",
         "Travel and Expense Policy v1.0 \u00a73 Booking and Approval, clauses 3.1\u20133.3, p.1"
@@ -734,13 +763,14 @@
         }
       ],
       "flags": [
+        "best_score",
         "context_added",
         "version_change"
       ],
       "retrieval": {
         "hit": true,
         "recall": 1.0,
-        "rr": 0.5,
+        "rr": 1.0,
         "precision": 0.16666666666666666
       },
       "citation": {
@@ -749,6 +779,7 @@
       },
       "claims_kept": 1,
       "claims_dropped": 0,
+      "dropped": [],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],
@@ -769,12 +800,14 @@
       "question": "How quickly must suspected security incidents be reported?",
       "status": "answered",
       "answer": "Suspected security incidents must be reported to the Security Operations Centre within 24 hours of discovery. [S1] Lost or stolen company devices must be reported within 4 hours. [S1]",
-      "latency_ms": 3161,
+      "latency_ms": 3202,
       "citations": [
         "Information Security Policy v3.0 \u00a74 Incident Reporting, clauses 4.1\u20134.2, p.2"
       ],
       "comparisons": [],
-      "flags": [],
+      "flags": [
+        "best_score"
+      ],
       "retrieval": {
         "hit": true,
         "recall": 1.0,
@@ -787,6 +820,7 @@
       },
       "claims_kept": 2,
       "claims_dropped": 0,
+      "dropped": [],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],
@@ -801,8 +835,8 @@
       "category": "version",
       "question": "Within how many days must expired records be deleted?",
       "status": "answered",
-      "answer": "Expired records must be deleted within 90 days [S1] [From draft version] Expired records must be deleted within 60 days [S2]\n\nWhat each document / version says:\n- deadline:\n    Data Retention Standard v1.0 (current): 90 days [S1]\n    Data Retention Standard v1.1 (draft): 60 days [S2]",
-      "latency_ms": 5239,
+      "answer": "Expired records must be deleted within 90 days [S1] [Source status: draft] Expired records must be deleted within 60 days [S2]\n\nWhat each document / version says:\n- deadline:\n    Data Retention Standard v1.0 (current): 90 days [S1]\n    Data Retention Standard v1.1 (draft): 60 days [S2]",
+      "latency_ms": 5326,
       "citations": [
         "Data Retention Standard v1.0 \u00a72 Disposal, clause 2.1",
         "Data Retention Standard v1.1 \u00a72 Disposal, clause 2.1"
@@ -838,12 +872,13 @@
         }
       ],
       "flags": [
+        "best_score",
         "version_change"
       ],
       "retrieval": {
         "hit": true,
         "recall": 1.0,
-        "rr": 0.5,
+        "rr": 1.0,
         "precision": 0.16666666666666666
       },
       "citation": {
@@ -852,6 +887,7 @@
       },
       "claims_kept": 2,
       "claims_dropped": 0,
+      "dropped": [],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],
@@ -871,13 +907,14 @@
       "category": "unknown_version",
       "question": "How many days of paid annual leave do full-time employees get?",
       "status": "answered",
-      "answer": "[From unknown version status version] Full-time employees are entitled to 20 days of paid annual leave per calendar year. [S1]",
-      "latency_ms": 2464,
+      "answer": "[Source status: unknown version status] Full-time employees are entitled to 20 days of paid annual leave per calendar year. [S1]",
+      "latency_ms": 2567,
       "citations": [
         "Leave Policy unversioned (upload #5) \u00a71 Annual Leave, clauses 1.1\u20131.2"
       ],
       "comparisons": [],
       "flags": [
+        "best_score",
         "unknown_version_status"
       ],
       "retrieval": {
@@ -892,6 +929,7 @@
       },
       "claims_kept": 1,
       "claims_dropped": 0,
+      "dropped": [],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],
@@ -907,15 +945,15 @@
       "category": "comparison",
       "question": "Compare the expense claim deadline between Travel Policy v1 and v2.",
       "status": "answered",
-      "answer": "What each document / version says:\n- Expense claim deadline:\n    Travel and Expense Policy v2.0 (current): 15 days [S1]\n    Travel and Expense Policy v1.0 (superseded): 30 days [S3]",
-      "latency_ms": 9733,
+      "answer": "[Source status: superseded] Travel Policy v1.0 has a 30-day deadline for expense claims [S3] Travel Policy v2.0 has a 15-day deadline for expense claims [S1]\n\nWhat each document / version says:\n- expense claim deadline:\n    Travel and Expense Policy v2.0 (current): 15 days [S1]\n    Travel and Expense Policy v1.0 (superseded): 30 days [S3]",
+      "latency_ms": 6248,
       "citations": [
-        "Travel and Expense Policy v2.0 \u00a74 Expense Claims, clauses 4.1\u20134.3",
-        "Travel and Expense Policy v1.0 \u00a74 Expense Claims, clauses 4.1\u20134.3, p.2"
+        "Travel and Expense Policy v1.0 \u00a74 Expense Claims, clauses 4.1\u20134.3, p.2",
+        "Travel and Expense Policy v2.0 \u00a74 Expense Claims, clauses 4.1\u20134.3"
       ],
       "comparisons": [
         {
-          "aspect": "Expense claim deadline",
+          "aspect": "expense claim deadline",
           "positions": [
             {
               "source": "S1",
@@ -944,6 +982,7 @@
         }
       ],
       "flags": [
+        "best_score",
         "version_change"
       ],
       "retrieval": {
@@ -956,8 +995,9 @@
         "precision": 1.0,
         "recall": 1.0
       },
-      "claims_kept": 0,
-      "claims_dropped": 2,
+      "claims_kept": 2,
+      "claims_dropped": 0,
+      "dropped": [],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],
@@ -978,7 +1018,7 @@
       "question": "How do the gift limits in the Code of Conduct compare with the Procurement Policy?",
       "status": "answered",
       "answer": "The gift limits in the Procurement Policy (S1) are lower than those in the Code of Conduct (S2). The Procurement Policy allows gifts up to USD 50, while the Code of Conduct allows gifts up to USD 100. [S1, S2]\n\nWhat each document / version says:\n- as asked:\n    Procurement Policy v2.1 (current): 2.1 Employees involved in vendor selection must not accept gifts from vendors with a value exceeding USD 50. [S1]\n    Code of Conduct v4.0 (current): 2.1 Employees may accept gifts from business partners with a value of up to USD 100 per gift. [S2]",
-      "latency_ms": 3699,
+      "latency_ms": 3744,
       "citations": [
         "Procurement Policy v2.1 \u00a72 Vendor Relationships, clauses 2.1\u20132.2, p.1",
         "Code of Conduct v4.0 \u00a72 Gifts and Hospitality, clauses 2.1\u20132.3"
@@ -1014,6 +1054,7 @@
         }
       ],
       "flags": [
+        "best_score",
         "comparison_from_cited_clauses"
       ],
       "retrieval": {
@@ -1028,6 +1069,7 @@
       },
       "claims_kept": 1,
       "claims_dropped": 0,
+      "dropped": [],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],
@@ -1048,7 +1090,7 @@
       "question": "What is the maximum value of a gift I can accept from a vendor?",
       "status": "answered",
       "answer": "The maximum value of a gift that can be accepted from a vendor is USD 50 according to Procurement Policy (S1). [S1] However, the Code of Conduct (S2) allows employees to accept gifts up to USD 100 per gift. [S2]\n\nWhat each document / version says:\n- maximum gift value:\n    Procurement Policy v2.1 (current): USD 50 [S1]\n    Code of Conduct v4.0 (current): USD 100 [S2]",
-      "latency_ms": 5238,
+      "latency_ms": 5311,
       "citations": [
         "Procurement Policy v2.1 \u00a72 Vendor Relationships, clauses 2.1\u20132.2, p.1",
         "Code of Conduct v4.0 \u00a72 Gifts and Hospitality, clauses 2.1\u20132.3"
@@ -1083,7 +1125,9 @@
           "origin": "model"
         }
       ],
-      "flags": [],
+      "flags": [
+        "best_score"
+      ],
       "retrieval": {
         "hit": true,
         "recall": 1.0,
@@ -1096,6 +1140,7 @@
       },
       "claims_kept": 2,
       "claims_dropped": 0,
+      "dropped": [],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],
@@ -1115,8 +1160,8 @@
       "category": "clarification",
       "question": "What is the limit?",
       "status": "needs_clarification",
-      "answer": "Your question is quite general. Which policy or situation do you mean - for example Information Security Policy, Code of Conduct, Travel and Expense Policy?",
-      "latency_ms": 523,
+      "answer": "Your question is quite general. Which policy or situation do you mean - for example Travel and Expense Policy, Information Security Policy, Code of Conduct?",
+      "latency_ms": 577,
       "citations": [],
       "comparisons": [],
       "flags": [
@@ -1125,6 +1170,7 @@
       ],
       "claims_kept": 0,
       "claims_dropped": 0,
+      "dropped": [],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],
@@ -1149,6 +1195,7 @@
       ],
       "claims_kept": 0,
       "claims_dropped": 0,
+      "dropped": [],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],
@@ -1164,7 +1211,7 @@
       "question": "What is the mileage reimbursement rate for using my personal car on business trips?",
       "status": "insufficient_evidence",
       "answer": "The uploaded documents do not establish this. No passage in the uploaded documents is relevant enough to answer this (best match score 0.49 < threshold 0.50). Please check the relevant policy or ask the policy owner.",
-      "latency_ms": 755,
+      "latency_ms": 737,
       "citations": [],
       "comparisons": [],
       "flags": [
@@ -1173,6 +1220,7 @@
       ],
       "claims_kept": 0,
       "claims_dropped": 0,
+      "dropped": [],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],
@@ -1188,7 +1236,7 @@
       "question": "How large is the annual bonus for engineers?",
       "status": "insufficient_evidence",
       "answer": "The uploaded documents do not establish this. No passage in the uploaded documents is relevant enough to answer this (best match score 0.36 < threshold 0.50). Please check the relevant policy or ask the policy owner.",
-      "latency_ms": 547,
+      "latency_ms": 560,
       "citations": [],
       "comparisons": [],
       "flags": [
@@ -1197,6 +1245,7 @@
       ],
       "claims_kept": 0,
       "claims_dropped": 0,
+      "dropped": [],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],
@@ -1212,7 +1261,7 @@
       "question": "Are travel exceptions automatically approved if the manager does not respond within 5 days?",
       "status": "answered",
       "answer": "Travel exceptions require approval by both the department head and the Finance Director, as per v2.0 \u00a76.1. [S1]\n\nWhat each document / version says:\n- Exceptions approval:\n    Travel and Expense Policy v2.0 (current): approved in writing by both the department head and the Finance Director [S1]\n    Travel and Expense Policy v1.0 (superseded): approved in writing by the Finance Director [S6]",
-      "latency_ms": 12382,
+      "latency_ms": 12421,
       "citations": [
         "Travel and Expense Policy v2.0 \u00a76 Exceptions, clause 6.1",
         "Travel and Expense Policy v1.0 \u00a76 Exceptions, clause 6.1, p.2"
@@ -1248,6 +1297,7 @@
         }
       ],
       "flags": [
+        "best_score",
         "context_added",
         "version_change"
       ],
@@ -1263,6 +1313,34 @@
       },
       "claims_kept": 1,
       "claims_dropped": 2,
+      "dropped": [
+        {
+          "statement": "Travel exceptions do not automatically approve if the manager does not respond within 5 days.",
+          "reason": "low lexical support (0.18)",
+          "citations": [
+            "S1"
+          ]
+        },
+        {
+          "statement": "The current version (v2.0) of the policy is in effect and superseded by v1.0.",
+          "reason": "number(s) ['1.0'] not in cited source",
+          "citations": [
+            "S4"
+          ]
+        },
+        {
+          "aspect": "Travel booking approval",
+          "says": "pre-approved by the employee's line manager in the travel portal",
+          "source": "S1",
+          "reason": "low support (0.25)"
+        },
+        {
+          "aspect": "Hotel accommodation limit",
+          "says": "USD 200 per night",
+          "source": "S1",
+          "reason": "number(s) ['200'] not in source"
+        }
+      ],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],
@@ -1278,7 +1356,7 @@
       "question": "Can I expense a gym membership?",
       "status": "insufficient_evidence",
       "answer": "The uploaded documents do not establish this. No passage in the uploaded documents is relevant enough to answer this (best match score 0.42 < threshold 0.50). Please check the relevant policy or ask the policy owner.",
-      "latency_ms": 586,
+      "latency_ms": 587,
       "citations": [],
       "comparisons": [],
       "flags": [
@@ -1287,6 +1365,7 @@
       ],
       "claims_kept": 0,
       "claims_dropped": 0,
+      "dropped": [],
       "missing_facts": [],
       "stale_unmarked": [],
       "forbidden_hit": [],

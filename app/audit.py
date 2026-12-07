@@ -6,9 +6,10 @@ import uuid
 from datetime import datetime, timezone
 
 from .config import settings
-from .store import db
+from .store import db, vector_store
 
-_PASSAGE_KEYS = ("label", "chunk_id", "doc_id", "title", "version_label", "version_tag", "location", "score", "text")
+_PASSAGE_KEYS = ("label", "chunk_id", "doc_id", "title", "version_label", "version_tag", "location", "score", "text",
+                 "dense_rank", "sparse_rank", "fusion_score")
 
 
 def now() -> str:
@@ -24,7 +25,7 @@ def log_query(*, kind: str, question: str, status: str, answer: str, citations: 
     qid = "q_" + uuid.uuid4().hex[:12]
     cfg = {"top_k": settings.top_k, "max_sources": settings.max_sources, "min_relevance": settings.min_relevance,
            "relative_cutoff": settings.relative_cutoff, "min_claim_support": settings.min_claim_support,
-           "collection": settings.collection}
+           "collection": vector_store().collection, "retrieval": "dense+bm25-rrf"}
     with db() as c:
         c.execute(
             "INSERT INTO queries VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",

@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import re
+from collections import Counter
+from math import ceil
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
@@ -20,6 +22,7 @@ class ParsedDocument:
     file_type: str
     native_title: str | None = None
     page_count: int | None = None
+    warnings: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -40,25 +43,54 @@ SUPPORTED = {".pdf", ".docx", ".txt", ".md"}
 # --------------------------------------------------------------------------- parsing
 def parse_file(path: Path) -> ParsedDocument:
     ext = path.suffix.lower()
-    if ext == ".pdf":
-        return _parse_pdf(path)
-    if ext == ".docx":
-        return _parse_docx(path)
+    if ext in (".pdf", ".docx"):
+        try:
+            return _parse_pdf(path) if ext == ".pdf" else _parse_docx(path)
+        except ValueError:
+            raise
+        except Exception as exc:
+            raise ValueError(f"Could not read {ext} file. Check its format and whether it is damaged or locked.") from exc
     if ext in (".txt", ".md"):
         return _parse_text(path.read_text(encoding="utf-8", errors="replace"), ext.lstrip("."))
     raise ValueError(f"Unsupported file type '{ext}'. Supported: {', '.join(sorted(SUPPORTED))}")
+
+
+def _pdf_lines(pages: list[list[str]]) -> list[Line]:
+    """Strip only recurring short margin lines. Keep the first occurrence on the cover."""
+    def margin(text):
+        # Do not remove repeated numbered rules, amounts or ordinary sentences.
+        return (len(text) <= 100 and not re.match(r"^\d+(?:\.\d+)*[.)]?\s", text)
+                and not text.endswith((".", ";", "?", "!")))
+
+    counts = Counter()
+    for page in pages:
+        counts.update({t for t in page[:6] + page[-2:] if margin(t)})
+    threshold = max(2, ceil(len(pages) * 0.6))
+    lines = []
+    for n, page in enumerate(pages, 1):
+        for i, t in enumerate(page):
+            at_edge = i < 6 or i >= len(page) - 2
+            if at_edge and (t == str(n) or re.fullmatch(r"(?:page\s+)?\d+\s*(?:of|/)\s*\d+|page\s+\d+", t, re.I)):
+                continue
+            if n > 1 and at_edge and counts[t] >= threshold:
+                continue
+            lines.append(Line(t, page=n))
+    return lines
 
 
 def _parse_pdf(path: Path) -> ParsedDocument:
     from pypdf import PdfReader
 
     reader = PdfReader(str(path))
-    lines: list[Line] = []
-    for pno, page in enumerate(reader.pages, start=1):
-        text = page.extract_text() or ""
-        for raw in text.splitlines():
-            if raw.strip():
-                lines.append(Line(raw.rstrip(), page=pno))
+    if reader.is_encrypted and not reader.decrypt(""):
+        raise ValueError("Password-protected PDF. Upload an unlocked copy.")
+    pages = []
+    for page in reader.pages:
+        raw = (page.extract_text() or "").replace("\uf0b7", "•").replace("\u00ad", "")
+        pages.append([" ".join(t.split()) for t in raw.splitlines() if t.strip()])
+    lines = _pdf_lines(pages)
+    missing = sorted(set(range(1, len(pages) + 1)) - {line.page for line in lines})
+    warnings = [f"No readable body text on PDF pages {missing}. Check for scans or blank pages."] if missing else []
     title = None
     try:
         if reader.metadata and reader.metadata.title:
@@ -67,7 +99,7 @@ def _parse_pdf(path: Path) -> ParsedDocument:
         pass
     if not lines:
         raise ValueError("No extractable text found in PDF (scanned PDFs need OCR, which is out of scope).")
-    return ParsedDocument(lines, "pdf", title, len(reader.pages))
+    return ParsedDocument(lines, "pdf", title, len(pages), warnings)
 
 
 def _parse_docx(path: Path) -> ParsedDocument:
@@ -87,14 +119,13 @@ def _parse_docx(path: Path) -> ParsedDocument:
                 continue
             style = (p.style.name or "").lower() if p.style is not None else ""
             heading = style.startswith("heading") or style == "title"
-            lines.append(Line(txt, is_heading=heading and style != "title"))
+            lines.extend([Line(txt, is_heading=heading and style != "title"), Line("")])
         elif tag == "tbl":
             for row in Table(block, d).rows:
-                cells = [c.text.strip() for c in row.cells]
-                # merged cells repeat their text; de-duplicate consecutive repeats
-                dedup = [c for i, c in enumerate(cells) if c and (i == 0 or c != cells[i - 1])]
-                if dedup:
-                    lines.append(Line(" | ".join(dedup)))
+                # Horizontal merges share one XML cell. Equal text in distinct columns is meaningful.
+                cells = {c._tc: c.text.strip() for c in row.cells}
+                if any(cells.values()):
+                    lines.extend([Line(" | ".join(cells.values())), Line("")])
     title = (d.core_properties.title or "").strip() or None
     if not lines:
         raise ValueError("DOCX contains no text.")
@@ -138,7 +169,7 @@ _HEADER_KEYS = {
 
 
 def parse_date(value: str) -> str | None:
-    v = value.strip().rstrip(".")
+    v = re.sub(r"(?<=\d)(st|nd|rd|th)\b", "", value.strip().rstrip("."), flags=re.I)
     for fmt, pat in _DATE_PATTERNS:
         m = re.search(pat, v, re.IGNORECASE)
         if m:
@@ -177,7 +208,7 @@ def extract_metadata(parsed: ParsedDocument, filename: str, overrides: dict | No
     Nothing is invented: a missing version/date stays None and is flagged downstream as 'unknown'."""
     overrides = {k: v for k, v in (overrides or {}).items() if v not in (None, "")}
     found: dict[str, str] = {}
-    head = [l.text.strip() for l in parsed.lines[:40] if l.text.strip()]
+    head = [line.text.strip() for line in parsed.lines[:80] if line.text.strip()][:40]
     for line in head:
         for key, pat in _HEADER_KEYS.items():
             if key in found:
@@ -185,6 +216,24 @@ def extract_metadata(parsed: ParsedDocument, filename: str, overrides: dict | No
             m = re.match(rf"^\s*(?:{pat})\s*[:\-–]\s*(.+)$", line, re.IGNORECASE)
             if m:
                 found[key] = m.group(1).strip()
+
+    # Regulatory PDFs often put revision, effective date and subject on separate wrapped lines.
+    for i, line in enumerate(head):
+        rev = re.match(r"^(?:rev(?:ision)?\.?|version)\s+v?(\d+(?:\.\d+)*)\b", line, re.I)
+        if rev:
+            found.setdefault("version", rev[1])
+        effective = re.search(r"\beffective(?:\s+date)?\s*:\s*(.+)$", line, re.I)
+        if effective:
+            found.setdefault("effective_date", effective[1])
+        subject = re.match(r"^subject\s*:\s*(.+)", line, re.I)
+        if subject:
+            parts = [subject[1]]
+            for following in head[i+1:i+3]:
+                if (parts[-1].endswith(".") or re.match(r"^\d+[.)\s]|^[\w ]+:", following)
+                        or following.isupper()):
+                    break
+                parts.append(following)
+            found.setdefault("title", " ".join(" ".join(parts).split()))
 
     sources: dict[str, str] = {}
 
@@ -225,9 +274,12 @@ def extract_metadata(parsed: ParsedDocument, filename: str, overrides: dict | No
     status_raw = (pick("status", ("user", overrides.get("status")), ("header", found.get("status"))) or "").lower()
     status = "unknown"
     for s in ("approved", "draft", "superseded", "retired", "active"):
-        if s in status_raw:
+        if s == status_raw.strip().rstrip("."):
             status = "approved" if s == "active" else s
             break
+
+    if status_raw and status == "unknown" and status_raw != "unknown":
+        sources["status"] = "unparseable"
 
     cls_raw = (pick("classification", ("user", overrides.get("classification")), ("header", found.get("classification"))) or "").lower()
     if any(w in cls_raw for w in ("restricted", "confidential", "secret")):

@@ -138,12 +138,12 @@ async function api(path, opts = {}) {
 async function loadDocs() {
   DOCS = await api("/documents");
   health();
-  const fams = {};
+  const fams = Object.create(null);
   DOCS.forEach(d => (fams[d.family] = fams[d.family] || []).push(d));
   if (!DOCS.length) { $("#docList").innerHTML = `<p class="muted" style="margin-top:14px">No documents yet. Upload the policies you want to ask about.</p>`; renderEmpty(); return; }
   $("#docList").innerHTML = Object.values(fams).map(vs => {
     vs.sort((a, b) => (b.is_current - a.is_current) || (b.ingest_seq - a.ingest_seq));
-    const head = vs[0].title + (vs.length > 1 ? ` <span class="muted">· ${vs.length} versions</span>` : "");
+    const head = esc(vs[0].title) + (vs.length > 1 ? ` <span class="muted">· ${vs.length} versions</span>` : "");
     return `<div class="fam"><div class="fh">${head}</div>${vs.map(docRow).join("")}</div>`;
   }).join("");
   renderEmpty();
@@ -155,8 +155,24 @@ function docRow(d) {
     <div class="muted">${esc(d.filename)} · ${d.num_chunks} passages${d.title !== undefined ? "" : ""}</div>
     <div class="acts"><button class="btn ghost small" onclick="editDoc('${d.doc_id}')">Edit</button>
       <a class="btn ghost small" href="/documents/${d.doc_id}/file" target="_blank">Open</a>
+      <button class="btn ghost small" onclick="previewPassages('${d.doc_id}')">Passages</button>
       <button class="btn danger small" onclick="delDoc('${d.doc_id}')">Delete</button></div>
     <div id="edit-${d.doc_id}"></div></div>`;
+}
+async function previewPassages(id) {
+  const pane = $("#evidence");
+  pane.textContent = "Loading passages…";
+  try {
+    const { doc, chunks } = await api(`/documents/${id}`);
+    pane.innerHTML = `<b>${esc(doc.filename)} · ${esc(doc.version_label)}</b>
+      <div class="muted">${chunks.length} indexed passages · open a passage to check its text</div>` +
+      chunks.map((c, i) => `<details class="src" ${i === 0 ? "open" : ""}>
+        <summary style="cursor:pointer">${i + 1}. ${esc(c.location)}</summary>
+        <pre>${esc(c.text)}</pre>
+        <a href="/documents/${id}/file${c.page_start ? "#page=" + c.page_start : ""}" target="_blank">Open original</a>
+      </details>`).join("");
+    pane.parentElement.scrollTop = 0;
+  } catch (e) { pane.textContent = e.message; }
 }
 function editDoc(id) {
   const d = DOCS.find(x => x.doc_id === id), box = document.getElementById("edit-" + id);

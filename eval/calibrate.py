@@ -29,7 +29,7 @@ with ctx as url, httpx.Client(base_url=url, timeout=600) as c:
     for case in cases:
         r = c.post("/query", json={"question": case["question"]}).json()
         cands = r.get("candidates") or []
-        best = cands[0]["score"] if cands else 0.0
+        best = r["flags"].get("best_score", max((c["score"] for c in cands), default=0.0))
         top = f"{cands[0]['title']} §{cands[0]['section_id']}" if cands else "-"
         rows.append((case["expected"], best, case["id"], top))
 for exp, best, cid, top in sorted(rows, key=lambda x: -x[1]):

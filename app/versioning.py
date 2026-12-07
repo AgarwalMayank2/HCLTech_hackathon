@@ -125,18 +125,20 @@ def similarity(a: str, b: str) -> float:
 
 
 def _counterpart(payload: dict, chunks: list):
-    """The chunk of another version that corresponds to `payload`: same section id, then overlapping clause ids,
-    then the most similar text. None if nothing in that version is plausibly the same clause."""
-    same_sec = [c for c in chunks if payload.get("section_id") and c.payload.get("section_id") == payload.get("section_id")]
-    if payload.get("clause_ids"):
-        by_clause = [c for c in same_sec if set(c.payload.get("clause_ids") or []) & set(payload["clause_ids"])]
-        same_sec = by_clause or same_sec
-    pool = same_sec or chunks
+    """Prefer matching headings even if a new section changed the numbering."""
+    def heading(p):
+        return " ".join((p.get("section_title") or "").casefold().split())
+
+    title = heading(payload)
+    named = [c for c in chunks if title and heading(c.payload) == title]
+    pool = named or chunks
     if not pool:
         return None
-    best = max(pool, key=lambda c: similarity(payload["text"], c.payload["text"]))
-    # without a matching section id require some textual overlap, otherwise the clause does not exist in that version
-    if not same_sec and similarity(payload["text"], best.payload["text"]) < 0.35:
+    clauses = set(payload.get("clause_ids") or [])
+    matching = [c for c in named if payload.get("section_id") == c.payload.get("section_id")
+                and clauses.intersection(c.payload.get("clause_ids") or [])]
+    best = max(matching or pool, key=lambda c: similarity(payload["text"], c.payload["text"]))
+    if not matching and similarity(payload["text"], best.payload["text"]) < 0.35:
         return None
     return best
 
@@ -177,7 +179,7 @@ def compare_versions(hits, location_fn) -> tuple[list[VersionChange], list, list
             return chunk_cache[doc_id]
 
         anchors, seen_sec = [], set()
-        for h in sorted(fam_hits, key=lambda x: -(x.score or 0)):
+        for h in fam_hits:  # already in hybrid rank order
             key = h.payload.get("section_id") or h.payload.get("section_title")
             if key not in seen_sec:
                 seen_sec.add(key)

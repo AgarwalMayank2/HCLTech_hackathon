@@ -1,0 +1,13 @@
+# CPU API and retrieval demo for Python 3.12. Install CPU torch first (README).
+# Separate from the full Linux / vLLM deployment.
+fastapi==0.141.1
+uvicorn==0.52.1
+python-multipart==0.0.32
+qdrant-client==1.20.0
+pypdf==7.3.0
+python-docx==1.2.0
+httpx==0.29.0
+pydantic==2.14.4
+sentence-transformers==5.1.2
+transformers==4.57.3
+pytest==8.4.2

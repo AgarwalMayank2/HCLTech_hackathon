@@ -11,37 +11,37 @@ each one says** side by side in the answer. It abstains when the documents do no
 
 ## 1. Architecture
 
-The implementation follows the proposed design. Each box is a module in `app/`.
+One Qdrant point represents one passage. Both search methods return the same point ID, so the app can combine their results and show one citation.
 
 ```mermaid
-flowchart LR
-    U[User / UI] -- uploads documents --> API[FastAPI<br/>app/main.py]
-    U -- query --> API
-    API -- upload --> ING[Parse + metadata<br/>ingestion.py]
-    ING --> CH[Section/clause chunking<br/>chunking.py]
-    CH --> EMB1[Qwen3-Embedding-0.6B<br/>embeddings.py]
-    EMB1 --> QD[(Qdrant<br/>store.py)]
-    ING --> REG[(Document registry<br/>SQLite)]
-    REG --> VER[Version registry<br/>versioning.recompute_family]
-    VER -- is_current / version_status --> QD
+flowchart TD
+    A["Upload PDF, DOCX, TXT or MD"] --> B{"Same file hash?"}
+    B -->|Yes| C["Return existing document"]
+    B -->|No| D["Parse text and metadata"]
+    D --> E["Group clauses and retain source pages"]
+    E --> F["Qwen dense embedding"]
+    E --> G["BM25 sparse weights"]
+    F --> H["Write both vectors and the citation to Qdrant"]
+    G --> H
+    H --> I["Register document in SQLite"]
+    I --> J["Update current and historical version labels"]
+```
 
-    API -- question --> EMB2[Query embedding<br/>Qwen3 instruction prompt]
-    EMB2 --> RET[Dense search, top-k]
-    QD --> RET
-    RET --> GATE{Relevance gate<br/>score ≥ threshold?}
-    GATE -- no --> ABS[Abstain]
-    GATE -- "no, vague question" --> CLAR[Ask which policy is meant]
-    GATE -- yes --> VC[Version comparison<br/>same clause in EVERY version, diffed]
-    VC --> XR[Cross-reference expansion<br/>Annex A / section 4.2]
-    XR -- passages of all differing versions + version notes --> LLM[Qwen3-4B AWQ on vLLM<br/>JSON: claims + comparisons]
-    LLM --> VERIF[Grounding verifier<br/>claims + each comparison position]
-    VERIF -- supported --> ANS[Answer with citations<br/>+ what each version/document says]
-    VERIF -- unsupported / model abstains --> ABS
-    ANS --> FB[Feedback]
-    ABS --> FB
-    CLAR --> FB
-    FB -- clarification re-enters --> LLM
-    ANS & ABS & FB --> AUD[(Audit log<br/>SQLite)]
+```mermaid
+flowchart TD
+    A["Question"] --> B["Semantic search"]
+    A --> C["Keyword and clause search"]
+    B --> D["Fuse ranks and resolve close version matches"]
+    C --> D
+    D --> E{"Enough semantic evidence?"}
+    E -->|No| F["Abstain or ask for clarification"]
+    E -->|Yes| G["Add clause continuations, versions and references"]
+    G --> H["Generate claims with Qwen3-4B"]
+    H --> I{"Citations support claims?"}
+    I -->|Yes| J["Show supported claims with citations"]
+    I -->|No| F
+    J --> K["Record query and feedback in SQLite"]
+    F --> K
 ```
 
 | Diagram box | Implementation |
@@ -50,7 +50,7 @@ flowchart LR
 | Chunking and indexing (with document versioning at ingestion time), Qwen-0.6B | `ingestion.py` (PDF/DOCX/TXT parsing, metadata), `chunking.py` (section/clause-aware chunks), `indexing.py` (embedding with **Qwen3-Embedding-0.6B**, upsert, metadata edits), `versioning.recompute_family` (which version is current) |
 | Qdrant | `store.py`: Qdrant via `qdrant-client` in **embedded on-disk mode** (`storage/qdrant`). Set `QDRANT_URL` to use a Qdrant server instead, with no code change |
 | Query embeddings | `embeddings.py`: same model, with the Qwen3 query instruction prefix |
-| Relevant chunks → LLM | `pipeline.ask`: dense search, then a relevance gate |
+| Relevant chunks → LLM | `store.VectorStore.search` combines dense and sparse ranks. `pipeline.ask` checks relevance and gathers evidence. |
 | Version comparisons ("if change in versions") | `versioning.compare_versions`: for each retrieved document that has other versions, fetch **the same clause from every version**, diff it, and give the differing clauses to the LLM so it can show what each version says |
 | LLM (Qwen3-4B) | `llm.py`: **Qwen3-4B (AWQ 4-bit)** served by **vLLM** (OpenAI-compatible API), JSON-schema guided decoding, thinking disabled, temperature 0, fixed seed |
 | If enough relevance → answer (with citations) | `pipeline.verify_claims` / `verify_comparisons`: every statement, and every "what this version says" position, must be supported by its own cited source |
@@ -61,6 +61,8 @@ flowchart LR
 ---
 
 ## 2. Local deployment on this PC
+
+For the Windows CPU ingestion demo, see [README.md](README.md#test-ingestion-on-windows-with-command-prompt). The full Linux configuration below comes from the original deployment.
 
 | Resource | Value | Consequence |
 |---|---|---|
@@ -107,7 +109,7 @@ Measured on this PC: ~1 minute when the venvs and models are already present (vL
 | `make ingest DIR=/path/to/policies` | Uploads every PDF/DOCX/TXT/MD in a folder of **your** documents (an alternative to drag-and-drop) |
 | `make status` / `make logs` | Running services + `/health` / last lines of both logs |
 | `make down` | Stops the API and vLLM (the whole process group, so vLLM's engine process exits too) |
-| `make test` | 10 offline tests (no GPU or models needed) |
+| `make test` | Offline tests (no GPU or models needed) |
 | `make eval` / `make calibrate` | Evaluation / relevance-threshold calibration on the synthetic eval corpus, in a **separate temporary instance**: your index is never touched |
 | `make reset` | `down` + delete the index, registry, audit log and uploaded files |
 | `make distclean` | `reset` + remove both venvs (model weights stay in the HF cache) |
@@ -154,41 +156,46 @@ Ports and models can be overridden, e.g. `make deploy API_PORT=9000 VLLM_PORT=90
 
 ## 4. Ingestion pipeline (FR-01, FR-02, FR-04 at ingestion time)
 
-`POST /documents` (multipart, one or many `files`) → `indexing.ingest_file` per file:
+The web UI sends one or more multipart fields named `files` to `POST /documents`. The service processes each file independently. A mixed batch can contain both successes and errors, so check each entry in `results`.
 
-1. **Deduplicate**: `doc_id = "doc_" + sha256(file)[:12]`. Re-uploading an identical file is a no-op.
-2. **Parse** (`ingestion.parse_file`):
-   * PDF: `pypdf`, page by page. Each line keeps its **page number**. Scanned PDFs without a text layer are rejected (OCR is out of scope).
-   * DOCX: `python-docx`, walking the body in order. Heading styles are kept and **tables** are flattened to `cell | cell` rows.
-   * TXT/MD: markdown `#` headings are recognised.
-3. **Extract metadata** (`ingestion.extract_metadata`) from the header block (`Title:`, `Version:`,
-   `Effective Date:`, `Status:`, `Owner:`, `Classification:`), with fallbacks to file properties, the title text
-   (`… v2`) and the filename.
-   Precedence: **upload form / later Edit > document header > file property > filename**. The source of every value is
-   stored (`metadata_sources`). **Nothing is invented**: a missing version, date or status is stored as *unknown*,
-   and the user is told and can set it.
-4. **Document family** = which documents are versions of one policy: the normalised title without version or status
-   words (`"Travel and Expense Policy v2"` → `travel and expense policy`). The user can override it at upload or later
-   with `version_of` (another document's id) or `"none"` (separate document).
-5. **Chunk** (`chunking.py`), see below.
-6. **Embed** each chunk as `"{title} ({version}) - {section path}\n{chunk text}"`, and **upsert into Qdrant** with a
-   citation payload: `doc_id, family, title, version, effective_date, status, version_status, is_current,
-   section_id, section_title, section_path, clause_ids, page_start, page_end, chunk_index, text`.
-7. **Register** the document in SQLite with an upload sequence number. This is the ingestion-time version counter,
-   used as the last tie-breaker and to label unversioned documents (`unversioned (upload #5)`).
-8. **Recompute versions for the family** (§6).
+| Step | What the code does | What to check |
+|---|---|---|
+| Identify the upload | `indexing.py` hashes the original bytes with SHA-256. The first 12 hex characters form the document ID after the `doc_` prefix. | An identical upload returns `duplicate=true`. Use Edit for metadata corrections. A renamed copy is still a duplicate. |
+| Extract text | `ingestion.py` reads PDF pages with `pypdf`, walks paragraphs and tables in DOCX order with `python-docx`, and accepts TXT and Markdown. | A locked, unreadable or textless PDF gets a per-file error. Mixed PDFs warn about pages without readable body text. OCR is outside this pipeline. |
+| Identify the policy | Header fields include title, version, effective date, status, owner and classification. Wrapped `Subject:` lines, `Rev. 4, dated …` and inline effective dates are recognised. | A revision date does not establish an effective date. Unclear approval stays unknown. Check `metadata_sources` and the warnings. |
+| Group versions | The normalised title is the policy family. `version` is the revision label. `doc_id` identifies a specific file. | Set `version_of` to a prior document ID to join differently named versions. Edit with `version_of="none"` to separate one. |
+| Make passages | `chunking.py` groups paragraphs, clauses and bullets within one heading path. | Click **Passages** beside the uploaded file or inspect `GET /documents/{doc_id}` for the text, section path, clause IDs and page range. DOCX cites headings and clauses because layout can change. |
+| Index and register | Each chunk receives a deterministic UUID from the document ID and chunk index. Qdrant acknowledges batches of up to 64 points. The app then saves the original, registers it in SQLite and recalculates the family. | Failed writes trigger cleanup. Search filters both channels to registered IDs. This single-worker design uses a process lock for writes and does not provide a distributed transaction. |
 
-### Chunking strategy
+For a single file, the form can override `title`, `version` and `effective_date`. The `status` and `version_of` fields apply to the whole batch. Title fallback order is user input, header, native title, short first line and filename. Review the family and approval in the UI before relying on a policy. A title or version edit refreshes both vectors with the same point IDs. Other edits update the payload and family labels.
 
-Policies are organised as numbered sections and clauses, and citations must point at them:
+### Keeping a rule and its exceptions together
 
-* **Headings**: DOCX heading styles, markdown `#`, short numbered titles (`4. Expense Claims`, `Section 4: Claims`)
-  and ALL-CAPS lines, giving a section path (`3. Booking > 3.2 Flights`).
-* **Clauses**: numbered sentences (`4.1 Claims must …`) and bullets start new paragraphs and keep their clause id.
-  Wrapped PDF lines are re-joined.
-* **Packing**: whole paragraphs go into chunks of at most **180 words**, and a chunk **never crosses a section
-  boundary**. Over-long paragraphs are split on sentences with ~30 words of overlap.
-* Each chunk has a readable location: **`Travel and Expense Policy v2.0, §4 Expense Claims, clauses 4.1–4.3, p.2`**.
+Repeated short margin lines and page numbers can look like section headings. The PDF reader checks the first six and last two nonempty lines for repeated text on at least 60% of pages, with a minimum of two pages. It preserves the cover text and protects numbered rules and ordinary sentence endings. This heuristic can miss unusual layouts. Check the displayed passage against the PDF.
+
+Chunks can cross a page boundary within the same section. They have a default ceiling of **180 words**. The packer starts a new chunk when that lets a complete clause and its bullets fit together. It prefers sentence boundaries, falls back to word windows for an oversized sentence and allows up to **30 words** of overlap. Zero disables overlap. Each split tracks its actual source pages. A bullet inherits its numbered clause, while a wrapped distance such as `3500 km` remains part of the sentence.
+
+**Example from the two passenger-rights PDFs.** The subjects match, so revisions 3 and 4 share one family. Revision 4 has an effective date of 2023-02-15. Revision 3 says “FORTHWITH”, which supplies no exact calendar date. Neither document supplies an explicit approval field. Revision 4 is therefore marked `current_unverified` until a reviewer confirms its status. Clause 3.5.1 in revision 4 starts on page 6 and continues on page 7. The resulting passage includes both the domestic and international cases and cites `§3.5 Downgrading, clause 3.5.1, pp.6–7`.
+
+### One point per chunk
+
+| Field | Purpose |
+|---|---|
+| `dense` | Qwen3-Embedding-0.6B embeds `{title} ({version label}) - {section path}\n{chunk text}` for semantic matching. Qdrant uses cosine distance. |
+| `sparse` | `lexical.py` indexes the section path, clause IDs, body and titles of up to 12 words. Long subjects stay in the payload and dense input so they do not dominate keyword matching across unrelated sections. |
+| Payload | `doc_id`, `family`, `version`, `title`, `filename`, `sha256`, `owner`, `classification`, dates, status, version labels, file type, chunk index, section ID, title and path, clause IDs, page range and source text. |
+
+**Five chunks produce five points**, each with two vectors. The sparse encoder case-folds text, removes common English words, folds simple plurals and keeps identifiers such as `3.5.1` and `DG-318` intact. It maps terms to stable 32-bit BLAKE2s indices. Hash collisions are possible. For frequency `tf` and indexed term count `L`, the BM25-style document weight is
+
+`tf × (k1 + 1) / (tf + k1 × (1 − b + b × L / 100))`
+
+Here `k1 = 1.2` and `b = 0.75`. The fixed 100-term reference length avoids rebuilding all documents when the corpus changes. Each distinct query term gets weight one. Qdrant applies collection-wide inverse document frequency with `Modifier.IDF`. No separate sparse model download or training is required.
+
+### Existing installations
+
+Back up the matching SQLite database, uploads and Qdrant data together before an upgrade. A new installation uses named vectors in `policy_chunks` by default. When the configured collection has a legacy unnamed dense vector, the app copies registered points to `<collection>_hybrid` and adds sparse vectors. The original collection stays intact. The copy preserves existing chunks, embeddings, IDs and metadata so old citations remain usable. Check the active collection with `GET /health`.
+
+**To apply the new parser to old PDFs**, start with a fresh `DATA_DIR` and upload the originals there. For a remote Qdrant server also choose a fresh `QDRANT_COLLECTION`. Keep the previous data folder for the old audit history. Re-uploading the same bytes into the original registry will trigger deduplication. Use a separate directory and collection when switching between hash and Qwen embeddings, even when dimensions match.
 
 ---
 
@@ -198,7 +205,8 @@ Policies are organised as numbered sections and clauses, and citations must poin
 
 1. **Query embedding** with the Qwen3 instruction prefix
    (`Instruct: Given a question about company policies … retrieve the policy passages that answer it\nQuery: …`).
-2. **Dense retrieval**: cosine search in Qdrant, top 20 candidates.
+2. **Hybrid retrieval and ranking.** Qdrant searches up to 20 candidates per channel with the same document filter. If the query has no searchable terms, only dense retrieval runs. Merge identical point IDs and add `1 / (10 + rank)` for each channel in which a point appears, starting at rank 1. This is reciprocal rank fusion (RRF). For ordinary questions, a verified current passage in the same family and section may move ahead of a historical one when its fusion score is at least 90% as high and its cosine score is within 0.02 or better. Explicit historical and comparison questions skip this preference. The top 20 fused candidates enter the gate. There is no additional neural reranker.
+   The API exposes `dense_rank`, `sparse_rank` and `fusion_score` separately. `score` remains cosine similarity, including for candidates found only by keyword search. The best score is the maximum cosine among retained candidates. A keyword match alone cannot bypass the evidence threshold.
 3. **Relevance gate**: keep candidates with `score ≥ MIN_RELEVANCE` (**0.50**) and `≥ best − 0.15`, at most 6.
    If none survive:
    * if the question is very vague (≤2 content words) and the near misses come from ≥2 policies, the status is
@@ -207,11 +215,11 @@ Policies are organised as numbered sections and clauses, and citations must poin
    * otherwise the system **abstains without calling the LLM** (e.g. *mileage rate* vs the travel policy: best score 0.49).
 4. **Version comparison** (§6): adds the same clause from the other versions of each retrieved document whenever its
    wording differs, plus version notes.
-5. **Cross-reference expansion**: if a kept passage refers to *"Annex A"* or *"section 4.2"*, that chunk of the same
+5. **Continuations and cross-references.** If a clause was too long to fit, fetch up to two adjacent pieces with matching clause IDs and section paths. Skip repeated overlap. Then follow references when present. If a kept passage refers to *"Annex A"* or *"section 4.2"*, that chunk of the same
    document is added (e.g. *"cities listed in Annex A … USD 260"* pulls in the Annex A list with London).
-6. **Context budget**: at most `MAX_SOURCES = 8` passages. Version counterparts and cross-references take priority over
+6. **Context budget**: at most `MAX_SOURCES = 8` passages. Continuations, version counterparts and cross-references take priority over
    low-ranked retrieved passages. `max_tokens` is sized from vLLM's `/tokenize` count, so the prompt plus the answer
-   always fit the 4k context.
+   can fit the 4k context, subject to the size of the supplied passages.
 7. **Grounded generation.** Sources are labelled `S1…Sn`, each with a header
    `title | version | effective date | [CURRENT / SUPERSEDED / DRAFT / UNKNOWN VERSION STATUS] | §section, clauses, page`.
    The system prompt (`app/prompts.py`) requires the model to:
@@ -281,8 +289,7 @@ For each family among the retrieved passages that has 2+ versions:
 
 1. Take up to two **anchor** passages (the best hit per section).
 2. Find the same clause in the **reference version** (current, else the highest-ranked) and in each other version
-   (up to `MAX_VERSIONS_COMPARED = 3`): same section id, then overlapping clause ids, then most similar text. If the
-   clause has no plausible counterpart, the note says it may have been removed.
+   (up to `MAX_VERSIONS_COMPARED = 3`). Prefer matching heading text even if numbering moved. Within the same heading and number, prefer overlapping clause IDs. Other matches need word-sequence similarity of at least 0.35. This prevents revision 4’s new “Downgrading” section from being paired with revision 3’s unrelated section 3.5. A missing match does not prove that a rule was removed.
 3. Diff each pair (`difflib`). When the similarity is below 0.97, both clauses go to the LLM and a version note is
    produced, e.g. *"Travel and Expense Policy: v1.0 (superseded, §4 …, p.2) differs from v2.0 (current, §4 …).
    Changed wording: '30' → '15'; 'Original' → 'Itemised'; …"*.
@@ -292,7 +299,7 @@ the response can show them side by side. Identical clauses are not added, to sav
 
 ---
 
-## 7. Access control (FR-07) — removed by request
+## 7. Access control (FR-07)
 
 This build has **no sign-in and no roles**: every uploaded document is visible to whoever uses the local UI.
 The API binds to `127.0.0.1`, so only this machine can reach it, and request bodies and passages are not written to
@@ -357,22 +364,37 @@ documents/versions that **must appear side by side** in the answer.
 | Claim groundedness | share of generated claims that passed the verifier |
 | Abstention precision / recall / F1, false-abstention rate | unanswerable vs answerable questions |
 
-### Results (Qwen3-Embedding-0.6B on CPU + Qwen3-4B-AWQ on vLLM, RTX 2050)
+### Testing the hybrid index
 
-Full per-question table: `eval/report.md`. Raw responses: `eval/results.json`.
+Run `python -m pytest -q tests` for the offline API suite. Run `python eval/compare_retrieval.py` with the default Qwen encoder for a retrieval-only comparison on the same newly parsed corpus. This script creates a temporary embedded index and never calls the generation model. The comparison uses the six highest-ranked candidates before relevance gating. Only questions with labelled evidence are included.
 
-| Metric | Value |
-|---|---|
-| Overall accuracy (every check passed) | **1.0** (24 / 24) |
-| Retrieval hit@6 / recall@6 / MRR (19 questions with labelled evidence) | **1.0 / 1.0 / 0.92** |
-| Retrieval precision@6 | 0.20 (by construction: ~1 relevant section among 6 candidates; the gate and the model filter the rest) |
-| Citation precision / recall | **0.947 / 1.0** |
-| Grounded-answer accuracy (answerable questions) | **1.0** |
-| **Different answers across versions/documents surfaced** | **1.0** (8 / 8: 7 by the model, 1 by the verbatim fallback) |
-| Claim groundedness | 0.879 (29 kept, 4 dropped by the verifier, see below) |
-| Abstention precision / recall / F1 | **1.0 / 1.0 / 1.0** |
-| False-abstention rate | 0.0 |
-| Latency p50 / p95 | 3.4 s / 7.4 s (answers with comparisons are longer; gate-level abstentions < 1 s) |
+On the nine bundled documents, the CPU Qwen3-Embedding-0.6B run produced the following results. Both modes used the same improved parser and chunks. The hybrid mode includes the near-tie version rule.
+
+| Retrieval mode | First result matched | Hit@6 | Recall@6 | MRR@6 |
+|---|---:|---:|---:|---:|
+| Dense cosine only | 16/19 | 1.0000 | 1.0000 | 0.9211 |
+| Dense + BM25-style sparse + version preference | 19/19 | 1.0000 | 1.0000 | 1.0000 |
+
+The gain came from ranking the approved version first on three questions. This small development set helped tune the ranking. It measures passage retrieval, and does not establish answer accuracy on unseen documents. The two separate DGCA PDFs produced 27 and 28 points. Queries about international downgrading and denied boarding returned the expected section first. An unrelated dental appointment question was rejected by the relevance gate. These PDF checks used embedded Qdrant and extractive answer mode.
+
+### End-to-end results of the hybrid build (Qwen3-Embedding-0.6B on CPU + Qwen3-4B-AWQ on vLLM, RTX 2050)
+
+Re-run with `make eval` after merging the hybrid ingestion and retrieval changes. Full per-question table:
+`eval/report.md`. Raw responses: `eval/results.json`. The previous dense-only build is shown for comparison.
+
+| Metric | Hybrid build | Dense-only build |
+|---|---|---|
+| Overall accuracy (every check passed) | **1.0** (24 / 24) | 1.0 (24 / 24) |
+| Retrieval hit@6 / recall@6 / MRR (19 questions with labelled evidence) | **1.0 / 1.0 / 1.0** | 1.0 / 1.0 / 0.92 |
+| Retrieval precision@6 | 0.20 (by construction: ~1 relevant section among 6 candidates; the gate and the model filter the rest) | 0.20 |
+| Citation precision / recall | **0.947 / 1.0** | 0.947 / 1.0 |
+| Grounded-answer accuracy (answerable questions) | **1.0** | 1.0 |
+| **Different answers across versions/documents surfaced** | **1.0** (8 / 8: 7 by the model, 1 by the verbatim fallback) | 1.0 (7 + 1) |
+| Claim groundedness | **0.941** (32 kept, 2 dropped by the verifier) | 0.879 (29 kept, 4 dropped) |
+| Abstention precision / recall / F1 | **1.0 / 1.0 / 1.0** | 1.0 / 1.0 / 1.0 |
+| False-abstention rate | 0.0 | 0.0 |
+| Relevance-gate margin (`make calibrate`): lowest answerable vs highest unanswerable best score | **0.553 vs 0.489** | 0.524 vs 0.489 |
+| Latency p50 / p95 | 3.5 s / 7.1 s (answers with comparisons are longer; gate-level abstentions < 1 s) | 3.4 s / 7.4 s |
 
 ### How the evaluation drove the design
 
@@ -382,7 +404,8 @@ Full per-question table: `eval/report.md`. Raw responses: `eval/results.json`.
 | Real models, first run | 0.885 | Verifier rejected a number from the question → allow question numbers. Annex A city list not retrieved → **cross-reference expansion**. Conditional gift rules collapsed → prompt rule to keep conditions |
 | + vague-question clarification | 0.963 | C03 (gift limits) still collapsed to one value |
 | **Comparison redesign** (comparisons inside answers; every version fetched; per-position verification) | 0.958 | C03 now passes: both rules are shown side by side. C02 answered correctly in prose but without a comparison table → **verbatim comparison fallback** |
-| Final | **1.0** | Citation precision 0.76 → 0.95 after labelling the other version's clause as valid evidence (`also_relevant`): showing it is now required behaviour |
+| Dense-only final | **1.0** | Citation precision 0.76 → 0.95 after labelling the other version's clause as valid evidence (`also_relevant`): showing it is now required behaviour |
+| **Hybrid ingestion + retrieval** (BM25 sparse vectors, RRF, current-version tie-break, PDF margin cleanup, clause-aware chunking, continuations) | **1.0** | Retrieval MRR 0.92 → 1.0 (approved version ranked first on 3 more questions); claim groundedness 0.879 → 0.941; wider gate margin |
 
 ### Failure analysis and near misses
 
@@ -390,8 +413,12 @@ Full per-question table: `eval/report.md`. Raw responses: `eval/results.json`.
   v1.0"*, which is backwards. It was dropped because "1.0" is not in the cited source. In the same answer, two
   comparison rows attributed to the wrong source were also dropped. The final answer only contains the supported
   parts (written approval by department head and Finance Director in v2.0 vs Finance Director only in v1.0).
-* **C01** ("compare the claim deadline between v1 and v2"): the model put the answer only in the comparison and gave
-  claims without citations. Those 2 claims were dropped, and the comparison (v2.0: 15 days, v1.0: 30 days) carries the answer.
+* **D10, over-answering** ("how long must financial records be retained?"): the answer is correct (7 years), but it also
+  lists email (3 years, draft 2 years) and CCTV retention, because the whole §1 clause list and its draft counterpart
+  are in context. Every extra claim is grounded and cited, so no check fails, but a reader gets more than they asked
+  for. A prompt rule to answer only the asked point, or a relevance filter on claims, would tighten this.
+* **C01** ("compare the claim deadline between v1 and v2"): in the dense-only build, the model gave claims without
+  citations and they were dropped. In the hybrid build its claims cite both versions and nothing is dropped.
 * **D08, a subtle wording error that passed.** The answer *"USD 260 [§3.3 + Annex A]"* is correct, but the comparison
   row for v1.0 reads *"USD 180 per night in high-cost cities, including London"*. v1.0 has no high-cost-city rule;
   it sets a flat USD 180. The number is real, so the lexical verifier accepted it. This is the main weakness of a
@@ -423,7 +450,7 @@ What each document / version says:
 
 **2. Approved vs draft.** *"How long are emails retained?"*
 ```
-Email must be retained for 3 years [S1]   [From draft version] Email must be retained for 2 years [S3] …
+Emails must be retained for 3 years [S1]   [Source status: draft] Emails must be retained for 2 years [S3] …
 What each document / version says:
 - email retention period:  Data Retention Standard v1.0 (current): 3 years [S1]  |  v1.1 (draft): 2 years [S3]
 - disposal period:         Data Retention Standard v1.0 (current): 90 days [S2]  |  v1.1 (draft): 60 days [S4]
@@ -453,11 +480,11 @@ The uploaded documents do not establish this. No passage in the uploaded documen
 ```
 
 **6. Unknown version status.** *"How many days of paid annual leave do full-time employees get?"* →
-*"[From unknown version status version] Full-time employees are entitled to 20 days of paid annual leave per calendar
-year. [S1]"* (Leave Policy, unversioned), with the flag `unknown_version_status`.
+*"[Source status: unknown version status] Full-time employees are entitled to 20 days of paid annual leave per
+calendar year. [S1]"* (Leave Policy, unversioned), with the flag `unknown_version_status`.
 
 **7. Vague question → clarification → re-ask.** *"What is the limit?"* → *"Your question is quite general. Which policy
-or situation do you mean - for example Information Security Policy, Code of Conduct, Travel and Expense Policy?"*
+or situation do you mean - for example Travel and Expense Policy, Information Security Policy, Code of Conduct?"*
 Typing *"the per-night hotel limit for business travel"* in the answer's re-ask box sends it as feedback and re-runs
 the pipeline as a linked follow-up.
 
@@ -507,13 +534,13 @@ the pipeline as a linked follow-up.
   verbatim fallback) or gives uncited claims (dropped). A larger model on a bigger GPU would reduce both.
 * **Version grouping depends on titles** unless the user sets "Version of". Two versions with quite different titles
   are treated as separate policies until grouped by hand.
-* **Dense-only retrieval**, with no hybrid BM25 and no reranker, to keep 4 GB of VRAM for the LLM.
-* **Relevance threshold** was calibrated on the synthetic eval set, with a small margin (0.49 vs 0.52). Run
+* **Hybrid retrieval** uses local rank fusion. A future cross-encoder could rerank a small candidate pool at additional latency. The cosine gate can still exclude a rare exact term with weak semantic support.
+* **Relevance threshold** was calibrated on the synthetic eval set, with a small margin (0.489 vs 0.553). Run
   `make calibrate` with questions about your own documents.
-* **Latency**: 2–4 s for simple answers and 5–10 s when versions are compared (longer output), on the RTX 2050.
-* **No access control** (by request, §7). Embedded Qdrant is single-process (one API worker), and the eval instance
+* **Original build latency**: 2–4 s for simple answers and 5–10 s when versions are compared (longer output), on the RTX 2050.
+* **No access control** (§7). Embedded Qdrant is single-process (one API worker), and the eval instance
   uses a second process.
-* **Metadata** relies on a `Key: value` header or on the Edit form. Scanned PDFs need OCR (out of scope).
+* **Metadata** relies on header patterns, file properties and user review. Scanned PDFs need OCR (out of scope).
 * **Deployment**: local only. The diagram's AWS UI would need a GPU host for vLLM, a Qdrant server (`QDRANT_URL`), TLS and SSO.
 * **Evaluation set**: 24 synthetic questions show behaviour but don't give statistical confidence.
 
@@ -529,7 +556,8 @@ app/
   chunking.py      section/clause-aware chunking with page tracking
   embeddings.py    Qwen3-Embedding-0.6B (sentence-transformers | OpenAI-compatible | hash)
   indexing.py      ingest pipeline, metadata edits / regrouping, delete
-  store.py         SQLite registry/audit schema, Qdrant wrapper
+  lexical.py       BM25-style sparse encoding and identifier handling
+  store.py         SQLite registry, hybrid Qdrant search, rank fusion and legacy copy
   versioning.py    current-version selection, every-version clause comparison and diffs
   prompts.py       system prompt + JSON schema (claims + comparisons)
   llm.py           vLLM client (guided JSON, context-sized output) | extractive stand-in
@@ -540,6 +568,6 @@ Makefile           make deploy | ingest DIR= | down | status | logs | test | eva
 scripts/           ingest_dir.py, download_models.py, run_vllm.sh, run.sh, reset_index.sh
 eval/              corpus/ (eval-only synthetic policies), make_corpus.py, eval_set.json, isolated.py,
                    run_eval.py, calibrate.py, report.md, results.json
-tests/             test_offline.py (10 tests, hash embedder + extractive stand-in, no GPU)
+tests/             test_offline.py (19 tests, hash embedder + extractive stand-in, no GPU)
 requirements.txt, requirements-vllm.txt
 ```

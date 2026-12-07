@@ -1,6 +1,6 @@
 """Query-time pipeline (mirrors the architecture diagram):
 
-  query -> Qwen3-Embedding query vector -> Qdrant -> relevance gate
+  query -> dense + sparse search -> reciprocal rank fusion -> relevance gate
         -> version comparison (same clause in every version of each retrieved document, diffed)
         -> cross-reference expansion -> Qwen3-4B grounded answer (JSON: claims + comparisons)
         -> citation / grounding verification -> answer with citations and per-version comparison
@@ -10,7 +10,6 @@
 from __future__ import annotations
 
 import difflib
-import math
 import re
 import time
 from types import SimpleNamespace
@@ -20,16 +19,11 @@ from .config import settings
 from .embeddings import get_embedder, tokens
 from .indexing import location_of
 from .llm import LLMError, get_llm
-from .store import vector_store
+from .store import cosine, vector_store
 from .versioning import compare_versions, tag_for, version_label
 
 _NUM = re.compile(r"\d+(?:[.,:/-]\d+)*")
 _STALE_WORDS = re.compile(r"supersed|previous|earlier|older|outdated|draft|former|unknown|unverified|not yet", re.I)
-
-
-def _cos(a, b) -> float:
-    na, nb = math.sqrt(sum(x * x for x in a)), math.sqrt(sum(x * x for x in b))
-    return sum(x * y for x, y in zip(a, b)) / (na * nb) if na and nb else 0.0
 
 
 def _nums(text: str) -> set[str]:
@@ -52,6 +46,8 @@ def _source(label: str, point) -> dict:
         "location": location_of(p), "section_id": p.get("section_id"), "clause_ids": p.get("clause_ids") or [],
         "page": p.get("page_start"), "text": p["text"],
         "score": round(float(point.score), 4) if getattr(point, "score", None) is not None else None,
+        "dense_rank": getattr(point, "dense_rank", None), "sparse_rank": getattr(point, "sparse_rank", None),
+        "fusion_score": getattr(point, "fusion_score", None), "page_end": p.get("page_end"),
         "url": url, "passage_url": f"/chunks/{point.id}",
     }
 
@@ -95,7 +91,7 @@ def verify_claims(claims: list[dict], sources: dict[str, dict], question: str = 
             continue
         if all(s["version_tag"] != "CURRENT" for s in cited) and not _STALE_WORDS.search(stmt):
             tags = sorted({s["version_tag"].lower() for s in cited})
-            stmt = f"[From {' / '.join(tags)} version] {stmt}"
+            stmt = f"[Source status: {' / '.join(tags)}] {stmt}"
         kept.append({"statement": stmt, "citations": cites, "support": round(support, 2)})
     return kept, dropped
 
@@ -182,6 +178,28 @@ _XREF_ANNEX = re.compile(r"\b(annex|appendix|schedule|attachment)\s+([A-Z0-9]{1,
 _XREF_SECTION = re.compile(r"\b(?:section|clause|paragraph|§)\s*(\d+(?:\.\d+)*)", re.I)
 
 
+def expand_continuations(hits, have_ids: set[str], limit: int = 2) -> list:
+    """Bring in adjacent pieces of the same split clause, even when a bullet lacks the query words."""
+    out = []
+    for hit in hits:
+        p = hit.payload
+        if not p.get("clause_ids"):
+            continue
+        for other in vector_store().adjacent_chunks(p):
+            q = other.payload
+            if (str(other.id) in have_ids or abs(q["chunk_index"] - p["chunk_index"]) != 1
+                    or q.get("section_path") != p.get("section_path")):
+                continue
+            shared = set(q.get("clause_ids") or []).intersection(p["clause_ids"])
+            # A short paragraph repeated verbatim for overlap needs no expansion.
+            if shared and not set(q["text"].splitlines()).intersection(p["text"].splitlines()):
+                have_ids.add(str(other.id))
+                out.append(other)
+                if len(out) == limit:
+                    return out
+    return out
+
+
 def expand_cross_references(hits, have_ids: set[str], limit: int = 2) -> list:
     """Pull in the chunk(s) that a kept passage explicitly refers to ('cities listed in Annex A', 'see section 4.2')
     from the same document."""
@@ -232,11 +250,12 @@ def ask(question: str, parent_query_id: str | None = None, top_k: int | None = N
         return _finish(t0, question, parent_query_id, "insufficient_evidence", msg, [], [], {}, [], [], [],
                        {"empty_index": True}, "", msg)
 
-    # 1. query embedding + dense retrieval
+    # 1. dense + sparse retrieval and reciprocal rank fusion
     qvec = get_embedder().embed_query(question)
-    candidates = vs.search(qvec, settings.candidate_k)
-    best = candidates[0].score if candidates else 0.0
+    candidates = vs.search(qvec, settings.candidate_k, question=question)
+    best = max((h.score for h in candidates), default=0.0)
 
+    flags["best_score"] = round(best, 4)
     # 2. relevance gate (stage 1: retrieval score)
     kept = [h for h in candidates if h.score >= settings.min_relevance and h.score >= best - settings.relative_cutoff][:top_k]
     retrieval_log = [_source(f"R{i + 1}", h) for i, h in enumerate(candidates[:top_k])]
@@ -254,14 +273,16 @@ def ask(question: str, parent_query_id: str | None = None, top_k: int | None = N
 
     # 3. version comparison: the same clause from every version of each retrieved document
     changes, version_extra, version_notes = compare_versions(kept, location_of)
-    xref_extra = expand_cross_references(kept + version_extra, {str(h.id) for h in kept + version_extra})
-    extra = [SimpleNamespace(id=e.id, payload=e.payload, score=_cos(qvec, e.vector)) for e in version_extra + xref_extra]
+    have_ids = {str(h.id) for h in kept + version_extra}
+    continuations = expand_continuations(kept, have_ids)
+    xref_extra = expand_cross_references(kept + version_extra + continuations, have_ids)
+    extra = [SimpleNamespace(id=e.id, payload=e.payload, score=cosine(qvec, e.vector["dense"])) for e in continuations + version_extra + xref_extra]
     # context budget: version counterparts and cross-references take priority over low-ranked retrieved passages
     n_kept = max(3, settings.max_sources - len(extra))
     used = kept[:n_kept] + extra[: max(0, settings.max_sources - min(n_kept, len(kept)))]
     if extra:
         flags["context_added"] = [f"{e.payload['title']} {version_label(e.payload)} {location_of(e.payload)}" for e in extra]
-    ordered = sorted(used, key=lambda h: (not h.payload.get("is_current"), -(h.score or 0)))
+    ordered = sorted(used, key=lambda h: not h.payload.get("is_current"))
     sources = {f"S{i + 1}": _source(f"S{i + 1}", h) for i, h in enumerate(ordered)}
     if any(c.changes for c in changes):
         flags["version_change"] = True
@@ -334,7 +355,7 @@ def ask(question: str, parent_query_id: str | None = None, top_k: int | None = N
 
 
 _BRIEF = ("label", "chunk_id", "doc_id", "title", "version", "version_label", "version_tag", "section_id", "location",
-          "score", "passage_url")
+          "score", "passage_url", "page", "page_end", "clause_ids", "dense_rank", "sparse_rank", "fusion_score")
 
 
 def _finish(t0, question, parent_query_id, status, answer, claims, comparisons, sources, retrieved, version_notes,
