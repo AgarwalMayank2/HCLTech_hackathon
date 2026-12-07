@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Policy Q&amp;A - Compliance Evidence Assistant</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#667085; --line:#e3e6ec; --accent:#2f5bd3;
+          --ok:#127a46; --warn:#a15c00; --bad:#b42318; --chip:#eef2fb; }
+  * { box-sizing: border-box; }
+  html, body { height:100%; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg);
+         display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; gap:14px; padding:10px 20px; background:var(--card); border-bottom:1px solid var(--line); }
+  header h1 { font-size:16px; margin:0; font-weight:650; }
+  header .sp { flex:1; }
+  button, input, select, textarea { font:inherit; }
+  input[type=text], input[type=date], select, textarea { border:1px solid var(--line); border-radius:6px; padding:6px 8px; background:#fff; color:var(--ink); }
+  .btn { border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:6px; padding:6px 14px; cursor:pointer; }
+  .btn.ghost { background:#fff; color:var(--accent); }
+  .btn.small { padding:2px 8px; font-size:12px; }
+  .btn.danger { border-color:var(--bad); color:var(--bad); background:#fff; }
+  .btn:disabled { opacity:.5; cursor:default; }
+  .layout { flex:1; min-height:0; display:grid; grid-template-columns: 340px minmax(0,1fr) 380px; }
+  .pane { min-height:0; overflow:auto; padding:16px; }
+  .pane.side { background:#fbfbfc; border-right:1px solid var(--line); }
+  .pane.evid { background:#fbfbfc; border-left:1px solid var(--line); }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:0 0 10px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .drop { border:2px dashed #c7cedb; border-radius:10px; padding:18px; text-align:center; cursor:pointer; background:#fff; }
+  .drop.over { border-color:var(--accent); background:var(--chip); }
+  .fam { background:var(--card); border:1px solid var(--line); border-radius:8px; margin:10px 0; }
+  .fam > .fh { padding:8px 10px; font-weight:600; border-bottom:1px solid var(--line); }
+  .ver { padding:8px 10px; border-top:1px solid #f0f1f4; font-size:13px; }
+  .ver:first-of-type { border-top:0; }
+  .ver .row1 { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .ver .acts { display:flex; gap:4px; margin-top:4px; }
+  .tag { font-size:11px; padding:1px 6px; border-radius:4px; background:#f2f4f7; color:#344054; font-weight:600; white-space:nowrap; }
+  .tag.CURRENT { background:#e6f4ec; color:var(--ok); }
+  .tag.SUPERSEDED, .tag.RETIRED { background:#fdecea; color:var(--bad); }
+  .tag.DRAFT, .tag.NOT { background:#fdf1e3; color:var(--warn); }
+  .tag.UNKNOWN { background:#f2f4f7; color:#344054; }
+  .edit { display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-top:6px; }
+  .edit .full { grid-column: 1 / -1; }
+  .edit label { font-size:11px; color:var(--muted); display:block; }
+  .edit input, .edit select { width:100%; }
+  .chat { display:flex; flex-direction:column; min-height:0; }
+  .thread { flex:1; overflow:auto; padding:18px 22px; }
+  .composer { border-top:1px solid var(--line); background:var(--card); padding:12px 22px; display:flex; gap:8px; }
+  .composer textarea { flex:1; resize:none; height:44px; }
+  .q { margin:14px 0 6px auto; max-width:80%; background:var(--accent); color:#fff; padding:8px 12px; border-radius:12px 12px 2px 12px; width:fit-content; white-space:pre-wrap; }
+  .a { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; max-width:92%; }
+  .a.sel { outline:2px solid var(--chip); }
+  .status { display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border-radius:999px; }
+  .s-answered { background:#e6f4ec; color:var(--ok); } .s-conflict { background:#fdf1e3; color:var(--warn); }
+  .s-insufficient_evidence, .s-needs_clarification { background:#f2f4f7; color:#344054; } .s-error { background:#fdecea; color:var(--bad); }
+  .claim { margin:6px 0; }
+  .cite { display:inline-block; background:var(--chip); color:var(--accent); border-radius:4px; padding:0 6px; margin-left:3px; font-size:12px; cursor:pointer; font-weight:600; }
+  .cmp { margin-top:12px; }
+  .cmp h3 { font-size:13px; margin:0 0 6px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:12px; }
+  .note { border-left:3px solid var(--warn); background:#fffaf2; padding:6px 10px; margin:8px 0; font-size:13px; }
+  .note.info { border-color:var(--accent); background:#f5f8ff; }
+  .note.err { border-color:var(--bad); background:#fff5f4; }
+  .fb { display:flex; gap:6px; align-items:center; margin-top:10px; flex-wrap:wrap; }
+  .fb input { flex:1; min-width:160px; }
+  .src { border:1px solid var(--line); border-radius:8px; padding:10px; margin:8px 0; font-size:13px; background:#fff; }
+  .src.hl { outline:2px solid var(--accent); }
+  .src pre { white-space:pre-wrap; margin:6px 0; font-family:inherit; }
+  .empty { margin:60px auto; max-width:440px; text-align:center; color:var(--muted); }
+  .spinner { display:inline-block; width:14px; height:14px; border:2px solid var(--line); border-top-color:var(--accent); border-radius:50%; animation:spin 1s linear infinite; vertical-align:middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .drawer { position:fixed; inset:0 0 0 auto; width:min(760px, 100%); background:var(--card); border-left:1px solid var(--line); box-shadow:-8px 0 24px rgba(0,0,0,.08); padding:18px; overflow:auto; z-index:5; }
+  .hidden { display:none !important; }
+  a { color:var(--accent); cursor:pointer; text-decoration:none; }
+  details summary { cursor:pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Policy Q&amp;A · Compliance Evidence Assistant</h1>
+  <span class="sp"></span>
+  <span id="health" class="muted"></span>
+  <button class="btn ghost small" id="histBtn">History</button>
+</header>
+
+<div class="layout">
+  <!-- DOCUMENTS -->
+  <section class="pane side">
+    <h2>Documents</h2>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".pdf,.docx,.txt,.md" multiple hidden>
+      <b>Drop policy files here</b><br><span class="muted">or click to choose · PDF, DOCX, TXT, MD · several at once</span>
+    </label>
+    <div id="upOut"></div>
+    <div id="docList"></div>
+  </section>
+
+  <!-- CHAT -->
+  <section class="chat">
+    <div class="thread" id="thread"></div>
+    <div class="composer">
+      <textarea id="q" placeholder="Ask about your uploaded policies - e.g. what is the deadline, what changed between versions, how do two policies compare…"></textarea>
+      <button class="btn" id="askBtn">Ask</button>
+    </div>
+  </section>
+
+  <!-- EVIDENCE -->
+  <section class="pane evid">
+    <h2>Evidence</h2>
+    <div id="evidence" class="muted">The passages behind an answer appear here. Click a citation to jump to it.</div>
+  </section>
+</div>
+
+<div class="drawer hidden" id="drawer">
+  <div style="display:flex;align-items:center"><h2 style="flex:1;margin:0">History &amp; audit trail</h2><button class="btn ghost small" id="closeDrawer">Close</button></div>
+  <div class="muted" style="margin:6px 0 10px">Every question with the passages retrieved, the answer, citations and feedback.</div>
+  <div id="auditList"></div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tagCls = (t) => esc(String(t || "").split(" ")[0]);
+let DOCS = [];
+const ANSWERS = {};   // query_id -> response
+
+async function api(path, opts = {}) {
+  const headers = opts.body && !(opts.body instanceof FormData) ? {"Content-Type": "application/json"} : {};
+  const r = await fetch(path, { ...opts, headers });
+  if (!r.ok) { let d; try { d = (await r.json()).detail; } catch { d = r.statusText; } throw new Error(typeof d === "string" ? d : JSON.stringify(d)); }
+  return r.json();
+}
+
+// ------------------------------------------------------------------ documents
+async function loadDocs() {
+  DOCS = await api("/documents");
+  health();
+  const fams = Object.create(null);
+  DOCS.forEach(d => (fams[d.family] = fams[d.family] || []).push(d));
+  if (!DOCS.length) { $("#docList").innerHTML = `<p class="muted" style="margin-top:14px">No documents yet. Upload the policies you want to ask about.</p>`; renderEmpty(); return; }
+  $("#docList").innerHTML = Object.values(fams).map(vs => {
+    vs.sort((a, b) => (b.is_current - a.is_current) || (b.ingest_seq - a.ingest_seq));
+    const head = esc(vs[0].title) + (vs.length > 1 ? ` <span class="muted">· ${vs.length} versions</span>` : "");
+    return `<div class="fam"><div class="fh">${head}</div>${vs.map(docRow).join("")}</div>`;
+  }).join("");
+  renderEmpty();
+}
+function docRow(d) {
+  return `<div class="ver" id="ver-${d.doc_id}">
+    <div class="row1"><b>${esc(d.version_label)}</b><span class="tag ${tagCls(d.version_tag)}">${esc(d.version_tag)}</span>
+      <span class="muted">${d.effective_date ? "effective " + esc(d.effective_date) : "no effective date"}</span></div>
+    <div class="muted">${esc(d.filename)} · ${d.num_chunks} passages${d.title !== undefined ? "" : ""}</div>
+    <div class="acts"><button class="btn ghost small" onclick="editDoc('${d.doc_id}')">Edit</button>
+      <a class="btn ghost small" href="/documents/${d.doc_id}/file" target="_blank">Open</a>
+      <button class="btn ghost small" onclick="previewPassages('${d.doc_id}')">Passages</button>
+      <button class="btn danger small" onclick="delDoc('${d.doc_id}')">Delete</button></div>
+    <div id="edit-${d.doc_id}"></div></div>`;
+}
+async function previewPassages(id) {
+  const pane = $("#evidence");
+  pane.textContent = "Loading passages…";
+  try {
+    const { doc, chunks } = await api(`/documents/${id}`);
+    pane.innerHTML = `<b>${esc(doc.filename)} · ${esc(doc.version_label)}</b>
+      <div class="muted">${chunks.length} indexed passages · open a passage to check its text</div>` +
+      chunks.map((c, i) => `<details class="src" ${i === 0 ? "open" : ""}>
+        <summary style="cursor:pointer">${i + 1}. ${esc(c.location)}</summary>
+        <pre>${esc(c.text)}</pre>
+        <a href="/documents/${id}/file${c.page_start ? "#page=" + c.page_start : ""}" target="_blank">Open original</a>
+      </details>`).join("");
+    pane.parentElement.scrollTop = 0;
+  } catch (e) { pane.textContent = e.message; }
+}
+function editDoc(id) {
+  const d = DOCS.find(x => x.doc_id === id), box = document.getElementById("edit-" + id);
+  if (box.innerHTML) { box.innerHTML = ""; return; }
+  const others = DOCS.filter(x => x.doc_id !== id);
+  const sameFam = others.find(x => x.family === d.family);
+  box.innerHTML = `<div class="edit">
+    <div class="full"><label>Title</label><input type="text" id="e-title-${id}" value="${esc(d.title)}"></div>
+    <div><label>Version</label><input type="text" id="e-ver-${id}" value="${esc(d.version || "")}" placeholder="e.g. 2.1"></div>
+    <div><label>Effective date</label><input type="date" id="e-date-${id}" value="${esc(d.effective_date || "")}"></div>
+    <div><label>Status</label><select id="e-status-${id}">${["approved","draft","superseded","retired","unknown"].map(s => `<option ${s === d.status ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+    <div><label>Version of</label><select id="e-of-${id}"><option value="">(keep: ${sameFam ? "grouped with " + esc(sameFam.title) : "separate document"})</option>
+      <option value="none">separate document</option>${others.map(o => `<option value="${o.doc_id}">${esc(o.title)} ${esc(o.version_label)}</option>`).join("")}</select></div>
+    <div class="full" style="display:flex;gap:6px"><button class="btn small" onclick="saveDoc('${id}')">Save</button><button class="btn ghost small" onclick="editDoc('${id}')">Cancel</button></div>
+    <div class="full muted">Status decides which version is current: the latest <i>approved</i> version by effective date / version number.</div></div>`;
+}
+async function saveDoc(id) {
+  const body = { title: $(`#e-title-${id}`).value, version: $(`#e-ver-${id}`).value, effective_date: $(`#e-date-${id}`).value,
+                 status: $(`#e-status-${id}`).value };
+  const of = $(`#e-of-${id}`).value; if (of) body.version_of = of;
+  try {
+    const r = await api(`/documents/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+    $("#upOut").innerHTML = r.warnings.map(w => `<div class="note">${esc(w)}</div>`).join("");
+    loadDocs();
+  } catch (e) { alert(e.message); }
+}
+async function delDoc(id) {
+  const d = DOCS.find(x => x.doc_id === id);
+  if (!confirm(`Delete "${d.title} ${d.version_label}" (${d.filename}) and its index?`)) return;
+  await api(`/documents/${id}`, { method: "DELETE" }); loadDocs();
+}
+async function upload(files) {
+  if (!files.length) return;
+  const fd = new FormData(); [...files].forEach(f => fd.append("files", f));
+  $("#upOut").innerHTML = `<div class="note info"><span class="spinner"></span> Reading, chunking and embedding ${files.length} file(s)…</div>`;
+  try {
+    const r = await api("/documents", { method: "POST", body: fd });
+    $("#upOut").innerHTML = r.results.map(x => x.ok
+      ? `<div class="note info"><b>${esc(x.filename)}</b>: ${x.duplicate ? "already uploaded" : "indexed"} as ${esc(x.doc.title)} ${esc(x.doc.version_label)} → <span class="tag ${tagCls(x.doc.version_tag)}">${esc(x.doc.version_tag)}</span>
+         ${x.warnings.map(w => `<div class="muted">⚠ ${esc(w)}</div>`).join("")}</div>`
+      : `<div class="note err"><b>${esc(x.filename)}</b>: ${esc(x.error)}</div>`).join("");
+  } catch (e) { $("#upOut").innerHTML = `<div class="note err">${esc(e.message)}</div>`; }
+  $("#file").value = ""; loadDocs();
+}
+
+// ------------------------------------------------------------------ chat
+function renderEmpty() {
+  if ($("#thread").dataset.used) return;
+  $("#thread").innerHTML = `<div class="empty">${DOCS.length
+    ? `<b>${DOCS.length} document(s) ready.</b><br>Ask a question. When versions or documents give different answers, the response shows what each one says.`
+    : `<b>Start by uploading your policy documents</b> on the left.<br>Then ask questions here. Answers cite the exact document, version and section.`}</div>`;
+}
+async function ask(question, parentId, clarification) {
+  const thread = $("#thread");
+  if (!thread.dataset.used) { thread.innerHTML = ""; thread.dataset.used = "1"; }
+  const turn = document.createElement("div");
+  turn.innerHTML = `<div class="q">${esc(parentId ? "↳ " + clarification : question)}</div><div class="a"><span class="spinner"></span> <span class="muted">Searching the documents and checking versions…</span></div>`;
+  thread.appendChild(turn); thread.scrollTop = thread.scrollHeight;
+  $("#askBtn").disabled = true;
+  try {
+    let r;
+    if (parentId) r = (await api("/feedback", { method: "POST", body: JSON.stringify({ query_id: parentId, rating: "neutral", clarification }) })).followup;
+    else r = await api("/query", { method: "POST", body: JSON.stringify({ question }) });
+    ANSWERS[r.query_id] = r;
+    turn.querySelector(".a").outerHTML = renderAnswer(r);
+    selectAnswer(r.query_id);
+  } catch (e) { turn.querySelector(".a").innerHTML = `<span class="status s-error">error</span> ${esc(e.message)}`; }
+  $("#askBtn").disabled = false; thread.scrollTop = thread.scrollHeight;
+}
+function cites(labels, qid) { return labels.map(l => `<span class="cite" onclick="focusSource('${qid}','${esc(l)}')">${esc(l)}</span>`).join(""); }
+function renderAnswer(r) {
+  const qid = r.query_id;
+  let body = "";
+  if (r.claims && r.claims.length) body += r.claims.map(c => `<div class="claim">${esc(c.statement)} ${cites(c.citations, qid)}</div>`).join("");
+  else if (!(r.comparisons || []).length) body += `<div class="claim">${esc(r.answer)}</div>`;
+  if ((r.comparisons || []).length) {
+    body += `<div class="cmp"><h3>What each document / version says</h3>` + r.comparisons.map(c => `
+      <div class="muted" style="margin:6px 0 2px">${esc(c.aspect)}${c.origin === "version-diff" ? ' · <i>quoted verbatim from the changed clauses</i>' : c.origin === "verbatim-clauses" ? ' · <i>quoted verbatim from the cited clauses</i>' : ""}</div>
+      <table><tr><th>Document</th><th>Version</th><th>Says</th><th></th></tr>
+      ${c.positions.map(p => `<tr><td>${esc(p.title)}<div class="muted">${esc(p.location)}</div></td>
+        <td>${esc(p.version_label)} <span class="tag ${tagCls(p.version_tag)}">${esc(p.version_tag)}</span>${p.effective_date ? `<div class="muted">eff. ${esc(p.effective_date)}</div>` : ""}</td>
+        <td>${esc(p.says)}</td><td>${cites([p.source], qid)}</td></tr>`).join("")}</table>`).join("") + `</div>`;
+  }
+  if (r.missing_evidence && (r.claims || []).length) body += `<div class="note info"><b>Not covered by the documents:</b> ${esc(r.missing_evidence)}</div>`;
+  const notes = (r.version_notes || []);
+  const notesHtml = notes.length ? `<details class="muted" style="margin-top:8px"><summary>Version details (${notes.length})</summary>${notes.map(n => `<div class="note">${esc(n)}</div>`).join("")}</details>` : "";
+  const dropped = [...((r.flags || {}).dropped_unsupported_claims || []), ...((r.flags || {}).dropped_comparison_positions || [])];
+  const droppedHtml = dropped.length ? `<details class="muted"><summary>${dropped.length} generated statement(s) removed by the grounding check</summary>${dropped.map(d => `<div>• ${esc(d.statement || d.says)} <i>(${esc(d.reason)})</i></div>`).join("")}</details>` : "";
+  const clarify = r.status === "needs_clarification" || r.status === "insufficient_evidence";
+  return `<div class="a" id="a-${qid}" onclick="selectAnswer('${qid}')">
+    <div><span class="status s-${esc(r.status)}">${esc(r.status.replace(/_/g, " "))}</span>
+      <span class="muted"> ${(r.latency_ms / 1000).toFixed(1)}s</span></div>
+    <div style="margin-top:8px">${body}</div>${notesHtml}${droppedHtml}
+    <div class="muted" style="font-size:12px;margin-top:8px">${esc(r.disclaimer || "")}</div>
+    <div class="fb">
+      <button class="btn ghost small" onclick="feedback(event,'${qid}','up')">👍</button>
+      <button class="btn ghost small" onclick="feedback(event,'${qid}','down')">👎</button>
+      <input type="text" id="cl-${qid}" placeholder="${clarify ? "Clarify (which policy, role, situation…) and ask again" : "Comment, or add a clarification and re-ask"}">
+      <button class="btn ghost small" onclick="reask(event,'${qid}')">Re-ask</button>
+      <span class="muted" id="fbo-${qid}"></span>
+    </div></div>`;
+}
+function selectAnswer(qid) {
+  document.querySelectorAll(".a.sel").forEach(x => x.classList.remove("sel"));
+  const el = document.getElementById("a-" + qid); if (el) el.classList.add("sel");
+  renderSources(ANSWERS[qid], null);
+}
+function renderSources(r, hl) {
+  if (!r) return;
+  const list = r.citations || [];
+  if (!list.length) {
+    $("#evidence").innerHTML = (r.retrieved || []).length
+      ? `<div class="muted">No passage was cited. Closest passages considered:</div>` + r.retrieved.map(s => `<div class="src"><b>${esc(s.title)}</b> <span class="tag">${esc(s.version_label)}</span><div class="muted">${esc(s.location)} · score ${s.score?.toFixed(3)}</div></div>`).join("")
+      : `<span class="muted">No sources.</span>`;
+    return;
+  }
+  $("#evidence").innerHTML = list.map(s => `
+    <div class="src ${hl === s.label ? "hl" : ""}" id="src-${esc(s.label)}">
+      <div><b>${esc(s.label)}</b> ${esc(s.title)} <span class="tag">${esc(s.version_label)}</span> <span class="tag ${tagCls(s.version_tag)}">${esc(s.version_tag)}</span></div>
+      <div class="muted">${esc(s.location)}${s.effective_date ? " · effective " + esc(s.effective_date) : ""}${s.score != null ? " · score " + s.score.toFixed(3) : ""}</div>
+      <pre>${esc(s.text)}</pre>
+      <a href="${esc(s.url)}" target="_blank">Open source document${s.page ? " at p." + s.page : ""}</a>
+    </div>`).join("");
+}
+function focusSource(qid, label) {
+  if (window.event) window.event.stopPropagation();
+  selectAnswer(qid); renderSources(ANSWERS[qid], label);
+  const el = document.getElementById("src-" + label); if (el) el.scrollIntoView({behavior: "smooth", block: "center"});
+}
+async function feedback(ev, qid, rating) {
+  ev.stopPropagation();
+  const comment = document.getElementById("cl-" + qid).value || null;
+  await api("/feedback", { method: "POST", body: JSON.stringify({ query_id: qid, rating, comment }) });
+  document.getElementById("fbo-" + qid).textContent = "Feedback recorded.";
+}
+function reask(ev, qid) {
+  ev.stopPropagation();
+  const c = document.getElementById("cl-" + qid).value.trim(); if (!c) return;
+  ask(null, qid, c);
+}
+
+// ------------------------------------------------------------------ history
+async function openHistory() {
+  $("#drawer").classList.remove("hidden");
+  const rows = await api("/audit?limit=100");
+  $("#auditList").innerHTML = rows.length ? `<table><tr><th>Time</th><th>Question</th><th>Status</th><th>Cited</th><th>Feedback</th></tr>` +
+    rows.map(q => `<tr><td class="muted">${esc(q.ts.replace("T", " ").replace("+00:00", ""))}<div>${esc(q.query_id)}${q.parent_query_id ? " ↳ " + esc(q.parent_query_id) : ""}</div></td>
+      <td>${esc(q.question)}<details><summary class="muted">answer</summary><div style="white-space:pre-wrap">${esc(q.answer)}</div></details></td>
+      <td>${esc(q.status)}</td><td>${(q.citations || []).map(c => `<div>${esc(c.label || "")} ${esc(c.title)} ${esc(c.version_label || "")} ${esc(c.location || "")}</div>`).join("")}</td>
+      <td>${(q.feedback || []).map(f => `<div>${f.rating === "up" ? "👍" : f.rating === "down" ? "👎" : "↻"} ${esc(f.comment || "")} ${esc(f.clarification ? "clarified: " + f.clarification : "")}</div>`).join("")}</td></tr>`).join("") + `</table>`
+    : `<p class="muted">No questions asked yet.</p>`;
+}
+
+// ------------------------------------------------------------------ init
+async function health() {
+  try {
+    const h = await api("/health"), o = h.llm_server;
+    $("#health").textContent = `${h.documents} docs · ${h.chunks_indexed} passages · ` +
+      (o ? (o.reachable ? (o.ready ? `${h.llm_model} ready` : `model ${h.llm_model} not served`) : "LLM server not reachable") : `${h.llm_backend} mode`);
+  } catch { $("#health").textContent = "API not reachable"; }
+}
+const drop = $("#drop");
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); upload(e.dataTransfer.files); });
+$("#file").onchange = () => upload($("#file").files);
+$("#askBtn").onclick = () => { const q = $("#q").value.trim(); if (q.length >= 3) { $("#q").value = ""; ask(q); } };
+$("#q").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#askBtn").click(); } };
+$("#histBtn").onclick = openHistory; $("#closeDrawer").onclick = () => $("#drawer").classList.add("hidden");
+loadDocs();
+setInterval(health, 15000);
+</script>
+</body>
+</html>

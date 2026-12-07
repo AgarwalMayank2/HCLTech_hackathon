@@ -1,0 +1,15 @@
+Data Retention Standard
+Version: 1.1
+Effective Date: 2025-06-01
+Status: Draft
+Owner: Legal Department
+Classification: Internal
+
+# 1. Retention Periods
+1.1 Financial records must be retained for 7 years.
+1.2 HR records must be retained for 6 years after employment ends.
+1.3 Email must be retained for 2 years.
+1.4 CCTV footage must be retained for 30 days.
+
+# 2. Disposal
+2.1 Records past their retention period must be securely deleted within 60 days.

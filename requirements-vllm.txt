@@ -1,0 +1,2 @@
+# LLM server environment (.venv-vllm), kept separate from the app because vLLM pins its own CUDA torch
+vllm==0.34.0

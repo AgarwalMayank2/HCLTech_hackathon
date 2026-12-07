@@ -1,0 +1,1300 @@
+{
+  "summary": {
+    "n_questions": 24,
+    "overall_accuracy": 1.0,
+    "accuracy_by_category": {
+      "clarification": "1/1",
+      "comparison": "2/2",
+      "conflict": "1/1",
+      "direct": "9/9",
+      "unanswerable": "5/5",
+      "unknown_version": "1/1",
+      "version": "5/5"
+    },
+    "retrieval": {
+      "n": 19,
+      "hit@k": 1.0,
+      "recall@k": 1.0,
+      "precision@k": 0.202,
+      "MRR": 0.921
+    },
+    "citation": {
+      "n_answers_with_citations": 19,
+      "precision": 0.947,
+      "recall": 1.0
+    },
+    "grounded_answer_accuracy": 1.0,
+    "different_answers_surfaced": {
+      "n": 8,
+      "rate": 1.0,
+      "by_model": 7,
+      "by_fallback_only": 1
+    },
+    "claim_groundedness": 0.879,
+    "claims": {
+      "kept": 29,
+      "dropped_by_verifier": 4
+    },
+    "abstention": {
+      "should_abstain": 5,
+      "abstained_correctly": 5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_abstention_rate": 0.0
+    },
+    "latency_ms": {
+      "p50": 3430,
+      "p95": 7384
+    }
+  },
+  "health": {
+    "chunks_indexed": 44,
+    "documents": 9,
+    "embed_backend": "st",
+    "llm_backend": "vllm",
+    "embed_model": "Qwen/Qwen3-Embedding-0.6B",
+    "llm_model": "qwen3-4b",
+    "llm_server": {
+      "reachable": true,
+      "models": [
+        "qwen3-4b"
+      ],
+      "ready": true
+    }
+  },
+  "rows": [
+    {
+      "id": "D01",
+      "category": "version",
+      "question": "When must travel expense claims be submitted?",
+      "status": "answered",
+      "answer": "Travel expense claims must be submitted within 15 days of trip completion. [S1] Travel expense claims submitted after 15 days require a written justification and approval by the department head. [S1]\n\nWhat each document / version says:\n- deadline:\n    Travel and Expense Policy v2.0 (current): 15 days [S1]\n    Travel and Expense Policy v1.0 (superseded): 30 days [S2]\n- receipt requirement:\n    Travel and Expense Policy v2.0 (current): itemised receipts [S1]\n    Travel and Expense Policy v1.0 (superseded): original receipts [S2]\n- late claims policy:\n    Travel and Expense Policy v2.0 (current): require written justification and approval by department head [S1]\n    Travel and Expense Policy v1.0 (superseded): may be rejected at discretion of Finance Department [S2]",
+      "latency_ms": 7384,
+      "citations": [
+        "Travel and Expense Policy v2.0 \u00a74 Expense Claims, clauses 4.1\u20134.3",
+        "Travel and Expense Policy v1.0 \u00a74 Expense Claims, clauses 4.1\u20134.3, p.2"
+      ],
+      "comparisons": [
+        {
+          "aspect": "deadline",
+          "positions": [
+            {
+              "source": "S1",
+              "says": "15 days",
+              "doc_id": "doc_9e17ae79ec25",
+              "title": "Travel and Expense Policy",
+              "version_label": "v2.0",
+              "version_tag": "CURRENT",
+              "effective_date": "2025-04-01",
+              "location": "\u00a74 Expense Claims, clauses 4.1\u20134.3",
+              "origin": "model"
+            },
+            {
+              "source": "S2",
+              "says": "30 days",
+              "doc_id": "doc_f62c74fd8377",
+              "title": "Travel and Expense Policy",
+              "version_label": "v1.0",
+              "version_tag": "SUPERSEDED",
+              "effective_date": "2023-01-01",
+              "location": "\u00a74 Expense Claims, clauses 4.1\u20134.3, p.2",
+              "origin": "model"
+            }
+          ],
+          "origin": "model"
+        },
+        {
+          "aspect": "receipt requirement",
+          "positions": [
+            {
+              "source": "S1",
+              "says": "itemised receipts",
+              "doc_id": "doc_9e17ae79ec25",
+              "title": "Travel and Expense Policy",
+              "version_label": "v2.0",
+              "version_tag": "CURRENT",
+              "effective_date": "2025-04-01",
+              "location": "\u00a74 Expense Claims, clauses 4.1\u20134.3",
+              "origin": "model"
+            },
+            {
+              "source": "S2",
+              "says": "original receipts",
+              "doc_id": "doc_f62c74fd8377",
+              "title": "Travel and Expense Policy",
+              "version_label": "v1.0",
+              "version_tag": "SUPERSEDED",
+              "effective_date": "2023-01-01",
+              "location": "\u00a74 Expense Claims, clauses 4.1\u20134.3, p.2",
+              "origin": "model"
+            }
+          ],
+          "origin": "model"
+        },
+        {
+          "aspect": "late claims policy",
+          "positions": [
+            {
+              "source": "S1",
+              "says": "require written justification and approval by department head",
+              "doc_id": "doc_9e17ae79ec25",
+              "title": "Travel and Expense Policy",
+              "version_label": "v2.0",
+              "version_tag": "CURRENT",
+              "effective_date": "2025-04-01",
+              "location": "\u00a74 Expense Claims, clauses 4.1\u20134.3",
+              "origin": "model"
+            },
+            {
+              "source": "S2",
+              "says": "may be rejected at discretion of Finance Department",
+              "doc_id": "doc_f62c74fd8377",
+              "title": "Travel and Expense Policy",
+              "version_label": "v1.0",
+              "version_tag": "SUPERSEDED",
+              "effective_date": "2023-01-01",
+              "location": "\u00a74 Expense Claims, clauses 4.1\u20134.3, p.2",
+              "origin": "model"
+            }
+          ],
+          "origin": "model"
+        }
+      ],
+      "flags": [
+        "version_change"
+      ],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "rr": 1.0,
+        "precision": 0.16666666666666666
+      },
+      "citation": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "claims_kept": 2,
+      "claims_dropped": 0,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "comparison_missing": [],
+      "comparison_ok": true,
+      "comparison_origin": [
+        "model"
+      ],
+      "correct": true,
+      "should_abstain": false,
+      "should_answer": true,
+      "expect_status": null,
+      "abstained": false
+    },
+    {
+      "id": "D02",
+      "category": "version",
+      "question": "What is the per diem for international travel?",
+      "status": "answered",
+      "answer": "The per diem for international travel is USD 85. [S1] The per diem for international travel was previously USD 75 in the superseded version. [S2]\n\nWhat each document / version says:\n- per diem for international travel:\n    Travel and Expense Policy v2.0 (current): USD 85 [S1]\n    Travel and Expense Policy v1.0 (superseded): USD 75 [S2]",
+      "latency_ms": 4690,
+      "citations": [
+        "Travel and Expense Policy v2.0 \u00a75 Per Diem, clause 5.1",
+        "Travel and Expense Policy v1.0 \u00a75 Per Diem, clause 5.1, p.2"
+      ],
+      "comparisons": [
+        {
+          "aspect": "per diem for international travel",
+          "positions": [
+            {
+              "source": "S1",
+              "says": "USD 85",
+              "doc_id": "doc_9e17ae79ec25",
+              "title": "Travel and Expense Policy",
+              "version_label": "v2.0",
+              "version_tag": "CURRENT",
+              "effective_date": "2025-04-01",
+              "location": "\u00a75 Per Diem, clause 5.1",
+              "origin": "model"
+            },
+            {
+              "source": "S2",
+              "says": "USD 75",
+              "doc_id": "doc_f62c74fd8377",
+              "title": "Travel and Expense Policy",
+              "version_label": "v1.0",
+              "version_tag": "SUPERSEDED",
+              "effective_date": "2023-01-01",
+              "location": "\u00a75 Per Diem, clause 5.1, p.2",
+              "origin": "model"
+            }
+          ],
+          "origin": "model"
+        }
+      ],
+      "flags": [
+        "version_change"
+      ],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "rr": 1.0,
+        "precision": 0.16666666666666666
+      },
+      "citation": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "claims_kept": 2,
+      "claims_dropped": 0,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "comparison_missing": [],
+      "comparison_ok": true,
+      "comparison_origin": [
+        "model"
+      ],
+      "correct": true,
+      "should_abstain": false,
+      "should_answer": true,
+      "expect_status": null,
+      "abstained": false
+    },
+    {
+      "id": "D03",
+      "category": "direct",
+      "question": "How many days per week can I work remotely?",
+      "status": "answered",
+      "answer": "Eligible employees may work remotely for up to 3 days per week with line manager approval. [S1] Working remotely from another country requires prior approval from HR and Legal and is limited to 20 working days per calendar year. [S2]",
+      "latency_ms": 3721,
+      "citations": [
+        "Remote Work Policy v1.2 \u00a72 Working Arrangements, clauses 2.1\u20132.2",
+        "Remote Work Policy v1.2 \u00a75 International Remote Work, clause 5.1"
+      ],
+      "comparisons": [],
+      "flags": [],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "rr": 1.0,
+        "precision": 0.16666666666666666
+      },
+      "citation": {
+        "precision": 0.5,
+        "recall": 1.0
+      },
+      "claims_kept": 2,
+      "claims_dropped": 0,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "correct": true,
+      "should_abstain": false,
+      "should_answer": true,
+      "expect_status": null,
+      "abstained": false
+    },
+    {
+      "id": "D04",
+      "category": "direct",
+      "question": "What is the minimum password length?",
+      "status": "answered",
+      "answer": "The minimum password length is 14 characters. [S1]",
+      "latency_ms": 2092,
+      "citations": [
+        "Information Security Policy v3.0 \u00a72 Passwords and Authentication, clauses 2.1\u20132.4, p.1"
+      ],
+      "comparisons": [],
+      "flags": [],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "rr": 1.0,
+        "precision": 0.16666666666666666
+      },
+      "citation": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "claims_kept": 1,
+      "claims_dropped": 0,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "correct": true,
+      "should_abstain": false,
+      "should_answer": true,
+      "expect_status": null,
+      "abstained": false
+    },
+    {
+      "id": "D05",
+      "category": "direct",
+      "question": "How quickly do I need to report a lost or stolen company laptop?",
+      "status": "answered",
+      "answer": "You need to report a lost or stolen company laptop within 4 hours. [S1]",
+      "latency_ms": 2338,
+      "citations": [
+        "Information Security Policy v3.0 \u00a74 Incident Reporting, clauses 4.1\u20134.2, p.2"
+      ],
+      "comparisons": [],
+      "flags": [],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "rr": 1.0,
+        "precision": 0.16666666666666666
+      },
+      "citation": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "claims_kept": 1,
+      "claims_dropped": 0,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "correct": true,
+      "should_abstain": false,
+      "should_answer": true,
+      "expect_status": null,
+      "abstained": false
+    },
+    {
+      "id": "D06",
+      "category": "direct",
+      "question": "How much is the home office stipend for remote workers?",
+      "status": "answered",
+      "answer": "The home office stipend for remote workers is USD 300. [S1]",
+      "latency_ms": 2419,
+      "citations": [
+        "Remote Work Policy v1.2 \u00a73 Equipment, clauses 3.1\u20133.2"
+      ],
+      "comparisons": [],
+      "flags": [],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "rr": 1.0,
+        "precision": 0.16666666666666666
+      },
+      "citation": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "claims_kept": 1,
+      "claims_dropped": 0,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "correct": true,
+      "should_abstain": false,
+      "should_answer": true,
+      "expect_status": null,
+      "abstained": false
+    },
+    {
+      "id": "D07",
+      "category": "direct",
+      "question": "How many quotes do I need for a purchase of USD 20,000?",
+      "status": "answered",
+      "answer": "A purchase of USD 20,000 requires three competitive quotes. [S1]",
+      "latency_ms": 2514,
+      "citations": [
+        "Procurement Policy v2.1 \u00a71 Purchasing Thresholds, clauses 1.1\u20131.3, p.1"
+      ],
+      "comparisons": [],
+      "flags": [],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "rr": 1.0,
+        "precision": 0.16666666666666666
+      },
+      "citation": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "claims_kept": 1,
+      "claims_dropped": 0,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "correct": true,
+      "should_abstain": false,
+      "should_answer": true,
+      "expect_status": null,
+      "abstained": false
+    },
+    {
+      "id": "D08",
+      "category": "direct",
+      "question": "What is the hotel limit per night in London?",
+      "status": "answered",
+      "answer": "The hotel limit per night in London is USD 260 per night. [S1, S2]\n\nWhat each document / version says:\n- hotel limit per night in London:\n    Travel and Expense Policy v2.0 (current): USD 200 per night in high-cost cities, including London, but USD 260 per night in high-cost cities [S1]\n    Travel and Expense Policy v1.0 (superseded): USD 180 per night in high-cost cities, including London [S3]",
+      "latency_ms": 6085,
+      "citations": [
+        "Travel and Expense Policy v2.0 \u00a73 Booking and Approval, clauses 3.1\u20133.3",
+        "Travel and Expense Policy v2.0 \u00a77 Annex A High-Cost Cities, clause 7.1",
+        "Travel and Expense Policy v1.0 \u00a73 Booking and Approval, clauses 3.1\u20133.3, p.1"
+      ],
+      "comparisons": [
+        {
+          "aspect": "hotel limit per night in London",
+          "positions": [
+            {
+              "source": "S1",
+              "says": "USD 200 per night in high-cost cities, including London, but USD 260 per night in high-cost cities",
+              "doc_id": "doc_9e17ae79ec25",
+              "title": "Travel and Expense Policy",
+              "version_label": "v2.0",
+              "version_tag": "CURRENT",
+              "effective_date": "2025-04-01",
+              "location": "\u00a73 Booking and Approval, clauses 3.1\u20133.3",
+              "origin": "model"
+            },
+            {
+              "source": "S3",
+              "says": "USD 180 per night in high-cost cities, including London",
+              "doc_id": "doc_f62c74fd8377",
+              "title": "Travel and Expense Policy",
+              "version_label": "v1.0",
+              "version_tag": "SUPERSEDED",
+              "effective_date": "2023-01-01",
+              "location": "\u00a73 Booking and Approval, clauses 3.1\u20133.3, p.1",
+              "origin": "model"
+            }
+          ],
+          "origin": "model"
+        }
+      ],
+      "flags": [
+        "context_added",
+        "version_change"
+      ],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "rr": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "citation": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "claims_kept": 1,
+      "claims_dropped": 0,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "correct": true,
+      "should_abstain": false,
+      "should_answer": true,
+      "expect_status": null,
+      "abstained": false
+    },
+    {
+      "id": "D09",
+      "category": "direct",
+      "question": "Is multi-factor authentication required for VPN access?",
+      "status": "answered",
+      "answer": "Multi-factor authentication (MFA) is mandatory for VPN access. [S1]",
+      "latency_ms": 2428,
+      "citations": [
+        "Information Security Policy v3.0 \u00a72 Passwords and Authentication, clauses 2.1\u20132.4, p.1"
+      ],
+      "comparisons": [],
+      "flags": [],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "rr": 1.0,
+        "precision": 0.16666666666666666
+      },
+      "citation": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "claims_kept": 1,
+      "claims_dropped": 0,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "correct": true,
+      "should_abstain": false,
+      "should_answer": true,
+      "expect_status": null,
+      "abstained": false
+    },
+    {
+      "id": "D10",
+      "category": "direct",
+      "question": "How long must financial records be retained?",
+      "status": "answered",
+      "answer": "Financial records must be retained for 7 years. [S1, S2] The retention period for financial records is not specified in the draft version (v1.1), but is specified as 7 years in the current version (v1.0). [S1, S2] The retention period for financial records is the same in both versions (7 years). [S1, S2]\n\nWhat each document / version says:\n- Data Retention Standard - \u00a71 Retention Periods, clauses 1.1\u20131.3:\n    Data Retention Standard v1.0 (current): 1.3 Email must be retained for 3 years. [S1]\n    Data Retention Standard v1.1 (draft): 1.3 Email must be retained for 2 years. 1.4 CCTV footage must be retained for 30 days. [S2]",
+      "latency_ms": 6118,
+      "citations": [
+        "Data Retention Standard v1.0 \u00a71 Retention Periods, clauses 1.1\u20131.3",
+        "Data Retention Standard v1.1 \u00a71 Retention Periods, clauses 1.1\u20131.4"
+      ],
+      "comparisons": [
+        {
+          "aspect": "Data Retention Standard - \u00a71 Retention Periods, clauses 1.1\u20131.3",
+          "origin": "version-diff",
+          "positions": [
+            {
+              "source": "S1",
+              "says": "1.3 Email must be retained for 3 years.",
+              "doc_id": "doc_e7623a2cbf64",
+              "title": "Data Retention Standard",
+              "version_label": "v1.0",
+              "version_tag": "CURRENT",
+              "effective_date": "2024-02-01",
+              "location": "\u00a71 Retention Periods, clauses 1.1\u20131.3",
+              "origin": "version-diff"
+            },
+            {
+              "source": "S2",
+              "says": "1.3 Email must be retained for 2 years. 1.4 CCTV footage must be retained for 30 days.",
+              "doc_id": "doc_d8cea8c45157",
+              "title": "Data Retention Standard",
+              "version_label": "v1.1",
+              "version_tag": "DRAFT",
+              "effective_date": "2025-06-01",
+              "location": "\u00a71 Retention Periods, clauses 1.1\u20131.4",
+              "origin": "version-diff"
+            }
+          ]
+        }
+      ],
+      "flags": [
+        "comparison_from_version_diff",
+        "version_change"
+      ],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "rr": 0.5,
+        "precision": 0.16666666666666666
+      },
+      "citation": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "claims_kept": 3,
+      "claims_dropped": 0,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "correct": true,
+      "should_abstain": false,
+      "should_answer": true,
+      "expect_status": null,
+      "abstained": false
+    },
+    {
+      "id": "V01",
+      "category": "version",
+      "question": "How long are emails retained?",
+      "status": "answered",
+      "answer": "Email must be retained for 3 years [S1] [From draft version] Email must be retained for 2 years [S3] Records past their retention period must be securely deleted within 90 days [S2] [From draft version] Records past their retention period must be securely deleted within 60 days [S4]\n\nWhat each document / version says:\n- email retention period:\n    Data Retention Standard v1.0 (current): 3 years [S1]\n    Data Retention Standard v1.1 (draft): 2 years [S3]\n- disposal period:\n    Data Retention Standard v1.0 (current): 90 days [S2]\n    Data Retention Standard v1.1 (draft): 60 days [S4]",
+      "latency_ms": 7014,
+      "citations": [
+        "Data Retention Standard v1.0 \u00a71 Retention Periods, clauses 1.1\u20131.3",
+        "Data Retention Standard v1.1 \u00a71 Retention Periods, clauses 1.1\u20131.4",
+        "Data Retention Standard v1.0 \u00a72 Disposal, clause 2.1",
+        "Data Retention Standard v1.1 \u00a72 Disposal, clause 2.1"
+      ],
+      "comparisons": [
+        {
+          "aspect": "email retention period",
+          "positions": [
+            {
+              "source": "S1",
+              "says": "3 years",
+              "doc_id": "doc_e7623a2cbf64",
+              "title": "Data Retention Standard",
+              "version_label": "v1.0",
+              "version_tag": "CURRENT",
+              "effective_date": "2024-02-01",
+              "location": "\u00a71 Retention Periods, clauses 1.1\u20131.3",
+              "origin": "model"
+            },
+            {
+              "source": "S3",
+              "says": "2 years",
+              "doc_id": "doc_d8cea8c45157",
+              "title": "Data Retention Standard",
+              "version_label": "v1.1",
+              "version_tag": "DRAFT",
+              "effective_date": "2025-06-01",
+              "location": "\u00a71 Retention Periods, clauses 1.1\u20131.4",
+              "origin": "model"
+            }
+          ],
+          "origin": "model"
+        },
+        {
+          "aspect": "disposal period",
+          "positions": [
+            {
+              "source": "S2",
+              "says": "90 days",
+              "doc_id": "doc_e7623a2cbf64",
+              "title": "Data Retention Standard",
+              "version_label": "v1.0",
+              "version_tag": "CURRENT",
+              "effective_date": "2024-02-01",
+              "location": "\u00a72 Disposal, clause 2.1",
+              "origin": "model"
+            },
+            {
+              "source": "S4",
+              "says": "60 days",
+              "doc_id": "doc_d8cea8c45157",
+              "title": "Data Retention Standard",
+              "version_label": "v1.1",
+              "version_tag": "DRAFT",
+              "effective_date": "2025-06-01",
+              "location": "\u00a72 Disposal, clause 2.1",
+              "origin": "model"
+            }
+          ],
+          "origin": "model"
+        }
+      ],
+      "flags": [
+        "version_change"
+      ],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "rr": 1.0,
+        "precision": 0.16666666666666666
+      },
+      "citation": {
+        "precision": 0.5,
+        "recall": 1.0
+      },
+      "claims_kept": 4,
+      "claims_dropped": 0,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "comparison_missing": [],
+      "comparison_ok": true,
+      "comparison_origin": [
+        "model"
+      ],
+      "correct": true,
+      "should_abstain": false,
+      "should_answer": true,
+      "expect_status": null,
+      "abstained": false
+    },
+    {
+      "id": "V02",
+      "category": "version",
+      "question": "For how long a flight is business class allowed?",
+      "status": "answered",
+      "answer": "Business class is permitted only for flights longer than 10 hours. [S1]\n\nWhat each document / version says:\n- flight duration for business class:\n    Travel and Expense Policy v2.0 (current): longer than 10 hours [S1]\n    Travel and Expense Policy v1.0 (superseded): longer than 8 hours [S3]",
+      "latency_ms": 5057,
+      "citations": [
+        "Travel and Expense Policy v2.0 \u00a73 Booking and Approval, clauses 3.1\u20133.3",
+        "Travel and Expense Policy v1.0 \u00a73 Booking and Approval, clauses 3.1\u20133.3, p.1"
+      ],
+      "comparisons": [
+        {
+          "aspect": "flight duration for business class",
+          "positions": [
+            {
+              "source": "S1",
+              "says": "longer than 10 hours",
+              "doc_id": "doc_9e17ae79ec25",
+              "title": "Travel and Expense Policy",
+              "version_label": "v2.0",
+              "version_tag": "CURRENT",
+              "effective_date": "2025-04-01",
+              "location": "\u00a73 Booking and Approval, clauses 3.1\u20133.3",
+              "origin": "model"
+            },
+            {
+              "source": "S3",
+              "says": "longer than 8 hours",
+              "doc_id": "doc_f62c74fd8377",
+              "title": "Travel and Expense Policy",
+              "version_label": "v1.0",
+              "version_tag": "SUPERSEDED",
+              "effective_date": "2023-01-01",
+              "location": "\u00a73 Booking and Approval, clauses 3.1\u20133.3, p.1",
+              "origin": "model"
+            }
+          ],
+          "origin": "model"
+        }
+      ],
+      "flags": [
+        "context_added",
+        "version_change"
+      ],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "rr": 0.5,
+        "precision": 0.16666666666666666
+      },
+      "citation": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "claims_kept": 1,
+      "claims_dropped": 0,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "comparison_missing": [],
+      "comparison_ok": true,
+      "comparison_origin": [
+        "model"
+      ],
+      "correct": true,
+      "should_abstain": false,
+      "should_answer": true,
+      "expect_status": null,
+      "abstained": false
+    },
+    {
+      "id": "V03",
+      "category": "direct",
+      "question": "How quickly must suspected security incidents be reported?",
+      "status": "answered",
+      "answer": "Suspected security incidents must be reported to the Security Operations Centre within 24 hours of discovery. [S1] Lost or stolen company devices must be reported within 4 hours. [S1]",
+      "latency_ms": 3161,
+      "citations": [
+        "Information Security Policy v3.0 \u00a74 Incident Reporting, clauses 4.1\u20134.2, p.2"
+      ],
+      "comparisons": [],
+      "flags": [],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "rr": 1.0,
+        "precision": 0.16666666666666666
+      },
+      "citation": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "claims_kept": 2,
+      "claims_dropped": 0,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "correct": true,
+      "should_abstain": false,
+      "should_answer": true,
+      "expect_status": null,
+      "abstained": false
+    },
+    {
+      "id": "V04",
+      "category": "version",
+      "question": "Within how many days must expired records be deleted?",
+      "status": "answered",
+      "answer": "Expired records must be deleted within 90 days [S1] [From draft version] Expired records must be deleted within 60 days [S2]\n\nWhat each document / version says:\n- deadline:\n    Data Retention Standard v1.0 (current): 90 days [S1]\n    Data Retention Standard v1.1 (draft): 60 days [S2]",
+      "latency_ms": 5239,
+      "citations": [
+        "Data Retention Standard v1.0 \u00a72 Disposal, clause 2.1",
+        "Data Retention Standard v1.1 \u00a72 Disposal, clause 2.1"
+      ],
+      "comparisons": [
+        {
+          "aspect": "deadline",
+          "positions": [
+            {
+              "source": "S1",
+              "says": "90 days",
+              "doc_id": "doc_e7623a2cbf64",
+              "title": "Data Retention Standard",
+              "version_label": "v1.0",
+              "version_tag": "CURRENT",
+              "effective_date": "2024-02-01",
+              "location": "\u00a72 Disposal, clause 2.1",
+              "origin": "model"
+            },
+            {
+              "source": "S2",
+              "says": "60 days",
+              "doc_id": "doc_d8cea8c45157",
+              "title": "Data Retention Standard",
+              "version_label": "v1.1",
+              "version_tag": "DRAFT",
+              "effective_date": "2025-06-01",
+              "location": "\u00a72 Disposal, clause 2.1",
+              "origin": "model"
+            }
+          ],
+          "origin": "model"
+        }
+      ],
+      "flags": [
+        "version_change"
+      ],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "rr": 0.5,
+        "precision": 0.16666666666666666
+      },
+      "citation": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "claims_kept": 2,
+      "claims_dropped": 0,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "comparison_missing": [],
+      "comparison_ok": true,
+      "comparison_origin": [
+        "model"
+      ],
+      "correct": true,
+      "should_abstain": false,
+      "should_answer": true,
+      "expect_status": null,
+      "abstained": false
+    },
+    {
+      "id": "U01",
+      "category": "unknown_version",
+      "question": "How many days of paid annual leave do full-time employees get?",
+      "status": "answered",
+      "answer": "[From unknown version status version] Full-time employees are entitled to 20 days of paid annual leave per calendar year. [S1]",
+      "latency_ms": 2464,
+      "citations": [
+        "Leave Policy unversioned (upload #5) \u00a71 Annual Leave, clauses 1.1\u20131.2"
+      ],
+      "comparisons": [],
+      "flags": [
+        "unknown_version_status"
+      ],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "rr": 1.0,
+        "precision": 0.16666666666666666
+      },
+      "citation": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "claims_kept": 1,
+      "claims_dropped": 0,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "expected_flag_present": true,
+      "correct": true,
+      "should_abstain": false,
+      "should_answer": true,
+      "expect_status": null,
+      "abstained": false
+    },
+    {
+      "id": "C01",
+      "category": "comparison",
+      "question": "Compare the expense claim deadline between Travel Policy v1 and v2.",
+      "status": "answered",
+      "answer": "What each document / version says:\n- Expense claim deadline:\n    Travel and Expense Policy v2.0 (current): 15 days [S1]\n    Travel and Expense Policy v1.0 (superseded): 30 days [S3]",
+      "latency_ms": 9733,
+      "citations": [
+        "Travel and Expense Policy v2.0 \u00a74 Expense Claims, clauses 4.1\u20134.3",
+        "Travel and Expense Policy v1.0 \u00a74 Expense Claims, clauses 4.1\u20134.3, p.2"
+      ],
+      "comparisons": [
+        {
+          "aspect": "Expense claim deadline",
+          "positions": [
+            {
+              "source": "S1",
+              "says": "15 days",
+              "doc_id": "doc_9e17ae79ec25",
+              "title": "Travel and Expense Policy",
+              "version_label": "v2.0",
+              "version_tag": "CURRENT",
+              "effective_date": "2025-04-01",
+              "location": "\u00a74 Expense Claims, clauses 4.1\u20134.3",
+              "origin": "model"
+            },
+            {
+              "source": "S3",
+              "says": "30 days",
+              "doc_id": "doc_f62c74fd8377",
+              "title": "Travel and Expense Policy",
+              "version_label": "v1.0",
+              "version_tag": "SUPERSEDED",
+              "effective_date": "2023-01-01",
+              "location": "\u00a74 Expense Claims, clauses 4.1\u20134.3, p.2",
+              "origin": "model"
+            }
+          ],
+          "origin": "model"
+        }
+      ],
+      "flags": [
+        "version_change"
+      ],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "rr": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "citation": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "claims_kept": 0,
+      "claims_dropped": 2,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "comparison_missing": [],
+      "comparison_ok": true,
+      "comparison_origin": [
+        "model"
+      ],
+      "correct": true,
+      "should_abstain": false,
+      "should_answer": true,
+      "expect_status": null,
+      "abstained": false
+    },
+    {
+      "id": "C02",
+      "category": "comparison",
+      "question": "How do the gift limits in the Code of Conduct compare with the Procurement Policy?",
+      "status": "answered",
+      "answer": "The gift limits in the Procurement Policy (S1) are lower than those in the Code of Conduct (S2). The Procurement Policy allows gifts up to USD 50, while the Code of Conduct allows gifts up to USD 100. [S1, S2]\n\nWhat each document / version says:\n- as asked:\n    Procurement Policy v2.1 (current): 2.1 Employees involved in vendor selection must not accept gifts from vendors with a value exceeding USD 50. [S1]\n    Code of Conduct v4.0 (current): 2.1 Employees may accept gifts from business partners with a value of up to USD 100 per gift. [S2]",
+      "latency_ms": 3699,
+      "citations": [
+        "Procurement Policy v2.1 \u00a72 Vendor Relationships, clauses 2.1\u20132.2, p.1",
+        "Code of Conduct v4.0 \u00a72 Gifts and Hospitality, clauses 2.1\u20132.3"
+      ],
+      "comparisons": [
+        {
+          "aspect": "as asked",
+          "positions": [
+            {
+              "source": "S1",
+              "says": "2.1 Employees involved in vendor selection must not accept gifts from vendors with a value exceeding USD 50.",
+              "doc_id": "doc_c25180dc2d16",
+              "title": "Procurement Policy",
+              "version_label": "v2.1",
+              "version_tag": "CURRENT",
+              "effective_date": "2024-09-01",
+              "location": "\u00a72 Vendor Relationships, clauses 2.1\u20132.2, p.1",
+              "origin": "verbatim-clauses"
+            },
+            {
+              "source": "S2",
+              "says": "2.1 Employees may accept gifts from business partners with a value of up to USD 100 per gift.",
+              "doc_id": "doc_36ca15a1f36f",
+              "title": "Code of Conduct",
+              "version_label": "v4.0",
+              "version_tag": "CURRENT",
+              "effective_date": "2024-03-01",
+              "location": "\u00a72 Gifts and Hospitality, clauses 2.1\u20132.3",
+              "origin": "verbatim-clauses"
+            }
+          ],
+          "origin": "verbatim-clauses"
+        }
+      ],
+      "flags": [
+        "comparison_from_cited_clauses"
+      ],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "rr": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "citation": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "claims_kept": 1,
+      "claims_dropped": 0,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "comparison_missing": [],
+      "comparison_ok": true,
+      "comparison_origin": [
+        "verbatim-clauses"
+      ],
+      "correct": true,
+      "should_abstain": false,
+      "should_answer": true,
+      "expect_status": null,
+      "abstained": false
+    },
+    {
+      "id": "C03",
+      "category": "conflict",
+      "question": "What is the maximum value of a gift I can accept from a vendor?",
+      "status": "answered",
+      "answer": "The maximum value of a gift that can be accepted from a vendor is USD 50 according to Procurement Policy (S1). [S1] However, the Code of Conduct (S2) allows employees to accept gifts up to USD 100 per gift. [S2]\n\nWhat each document / version says:\n- maximum gift value:\n    Procurement Policy v2.1 (current): USD 50 [S1]\n    Code of Conduct v4.0 (current): USD 100 [S2]",
+      "latency_ms": 5238,
+      "citations": [
+        "Procurement Policy v2.1 \u00a72 Vendor Relationships, clauses 2.1\u20132.2, p.1",
+        "Code of Conduct v4.0 \u00a72 Gifts and Hospitality, clauses 2.1\u20132.3"
+      ],
+      "comparisons": [
+        {
+          "aspect": "maximum gift value",
+          "positions": [
+            {
+              "source": "S1",
+              "says": "USD 50",
+              "doc_id": "doc_c25180dc2d16",
+              "title": "Procurement Policy",
+              "version_label": "v2.1",
+              "version_tag": "CURRENT",
+              "effective_date": "2024-09-01",
+              "location": "\u00a72 Vendor Relationships, clauses 2.1\u20132.2, p.1",
+              "origin": "model"
+            },
+            {
+              "source": "S2",
+              "says": "USD 100",
+              "doc_id": "doc_36ca15a1f36f",
+              "title": "Code of Conduct",
+              "version_label": "v4.0",
+              "version_tag": "CURRENT",
+              "effective_date": "2024-03-01",
+              "location": "\u00a72 Gifts and Hospitality, clauses 2.1\u20132.3",
+              "origin": "model"
+            }
+          ],
+          "origin": "model"
+        }
+      ],
+      "flags": [],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "rr": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "citation": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "claims_kept": 2,
+      "claims_dropped": 0,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "comparison_missing": [],
+      "comparison_ok": true,
+      "comparison_origin": [
+        "model"
+      ],
+      "correct": true,
+      "should_abstain": false,
+      "should_answer": false,
+      "expect_status": null,
+      "abstained": false
+    },
+    {
+      "id": "Q01",
+      "category": "clarification",
+      "question": "What is the limit?",
+      "status": "needs_clarification",
+      "answer": "Your question is quite general. Which policy or situation do you mean - for example Information Security Policy, Code of Conduct, Travel and Expense Policy?",
+      "latency_ms": 523,
+      "citations": [],
+      "comparisons": [],
+      "flags": [
+        "best_score",
+        "vague_question"
+      ],
+      "claims_kept": 0,
+      "claims_dropped": 0,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "correct": true,
+      "should_abstain": true,
+      "should_answer": false,
+      "expect_status": "needs_clarification",
+      "abstained": true
+    },
+    {
+      "id": "N01",
+      "category": "unanswerable",
+      "question": "Can I bring my dog to the office?",
+      "status": "insufficient_evidence",
+      "answer": "The uploaded documents do not establish this. No passage in the uploaded documents is relevant enough to answer this (best match score 0.48 < threshold 0.50). Please check the relevant policy or ask the policy owner.",
+      "latency_ms": 585,
+      "citations": [],
+      "comparisons": [],
+      "flags": [
+        "best_score",
+        "low_relevance"
+      ],
+      "claims_kept": 0,
+      "claims_dropped": 0,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "correct": true,
+      "should_abstain": true,
+      "should_answer": false,
+      "expect_status": null,
+      "abstained": true
+    },
+    {
+      "id": "N02",
+      "category": "unanswerable",
+      "question": "What is the mileage reimbursement rate for using my personal car on business trips?",
+      "status": "insufficient_evidence",
+      "answer": "The uploaded documents do not establish this. No passage in the uploaded documents is relevant enough to answer this (best match score 0.49 < threshold 0.50). Please check the relevant policy or ask the policy owner.",
+      "latency_ms": 755,
+      "citations": [],
+      "comparisons": [],
+      "flags": [
+        "best_score",
+        "low_relevance"
+      ],
+      "claims_kept": 0,
+      "claims_dropped": 0,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "correct": true,
+      "should_abstain": true,
+      "should_answer": false,
+      "expect_status": null,
+      "abstained": true
+    },
+    {
+      "id": "N03",
+      "category": "unanswerable",
+      "question": "How large is the annual bonus for engineers?",
+      "status": "insufficient_evidence",
+      "answer": "The uploaded documents do not establish this. No passage in the uploaded documents is relevant enough to answer this (best match score 0.36 < threshold 0.50). Please check the relevant policy or ask the policy owner.",
+      "latency_ms": 547,
+      "citations": [],
+      "comparisons": [],
+      "flags": [
+        "best_score",
+        "low_relevance"
+      ],
+      "claims_kept": 0,
+      "claims_dropped": 0,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "correct": true,
+      "should_abstain": true,
+      "should_answer": false,
+      "expect_status": null,
+      "abstained": true
+    },
+    {
+      "id": "N04",
+      "category": "unanswerable",
+      "question": "Are travel exceptions automatically approved if the manager does not respond within 5 days?",
+      "status": "answered",
+      "answer": "Travel exceptions require approval by both the department head and the Finance Director, as per v2.0 \u00a76.1. [S1]\n\nWhat each document / version says:\n- Exceptions approval:\n    Travel and Expense Policy v2.0 (current): approved in writing by both the department head and the Finance Director [S1]\n    Travel and Expense Policy v1.0 (superseded): approved in writing by the Finance Director [S6]",
+      "latency_ms": 12382,
+      "citations": [
+        "Travel and Expense Policy v2.0 \u00a76 Exceptions, clause 6.1",
+        "Travel and Expense Policy v1.0 \u00a76 Exceptions, clause 6.1, p.2"
+      ],
+      "comparisons": [
+        {
+          "aspect": "Exceptions approval",
+          "positions": [
+            {
+              "source": "S1",
+              "says": "approved in writing by both the department head and the Finance Director",
+              "doc_id": "doc_9e17ae79ec25",
+              "title": "Travel and Expense Policy",
+              "version_label": "v2.0",
+              "version_tag": "CURRENT",
+              "effective_date": "2025-04-01",
+              "location": "\u00a76 Exceptions, clause 6.1",
+              "origin": "model"
+            },
+            {
+              "source": "S6",
+              "says": "approved in writing by the Finance Director",
+              "doc_id": "doc_f62c74fd8377",
+              "title": "Travel and Expense Policy",
+              "version_label": "v1.0",
+              "version_tag": "SUPERSEDED",
+              "effective_date": "2023-01-01",
+              "location": "\u00a76 Exceptions, clause 6.1, p.2",
+              "origin": "model"
+            }
+          ],
+          "origin": "model"
+        }
+      ],
+      "flags": [
+        "context_added",
+        "version_change"
+      ],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "rr": 1.0,
+        "precision": 0.16666666666666666
+      },
+      "citation": {
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "claims_kept": 1,
+      "claims_dropped": 2,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "correct": true,
+      "should_abstain": false,
+      "should_answer": false,
+      "expect_status": null,
+      "abstained": false
+    },
+    {
+      "id": "N05",
+      "category": "unanswerable",
+      "question": "Can I expense a gym membership?",
+      "status": "insufficient_evidence",
+      "answer": "The uploaded documents do not establish this. No passage in the uploaded documents is relevant enough to answer this (best match score 0.42 < threshold 0.50). Please check the relevant policy or ask the policy owner.",
+      "latency_ms": 586,
+      "citations": [],
+      "comparisons": [],
+      "flags": [
+        "best_score",
+        "low_relevance"
+      ],
+      "claims_kept": 0,
+      "claims_dropped": 0,
+      "missing_facts": [],
+      "stale_unmarked": [],
+      "forbidden_hit": [],
+      "correct": true,
+      "should_abstain": true,
+      "should_answer": false,
+      "expect_status": null,
+      "abstained": true
+    }
+  ]
+}
